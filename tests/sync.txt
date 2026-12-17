@@ -1,0 +1,48 @@
+# the echo's sync: the tape runs on the tempo the room hears — the playing track's beat. A (the
+# ALGORITHM encoder, free on the FX page) cycles FREE and the five divisions (1/16, 1/8, 1/4, 1/2,
+# 1 BEAT); the TIME row shows the division and the ms it makes of the track's tempo, and a hand on
+# TIME walks the divisions while the sync holds (the knob's own ms come back with FREE). Soiree A
+# plays at 120 BPM: 1/16 is 31 ms, 1/8 63, 1/4 125, 1/2 250, 1 a 500 ms beat. The presses are held
+# 130 ms: the decks' analysis stalls the simulator's UI
+stick stick16.img
+wait 1700
+expect stk 2
+turn SELECT 2
+wait 20
+press SEL
+wait 130
+release SEL
+wait 22000
+expect busy 0
+expect playing 1
+expect bpmA 1200
+expect pbpm 1200
+press FX
+wait 130
+release FX
+wait 100
+expect echpg 1
+expect echsyn 0
+expect echtm 300
+turn ALGO 1
+expect echsyn 1
+expect echtm 31
+turn ALGO 1
+expect echsyn 2
+expect echtm 63
+turn ALGO 1
+expect echsyn 3
+expect echtm 125
+turn ALGO 1
+expect echsyn 4
+expect echtm 250
+turn ALGO 1
+expect echsyn 5
+expect echtm 500
+turn K2 1
+expect echsyn 1
+expect echtm 31
+turn ALGO -1
+expect echsyn 0
+expect echtm 300
+echo scenario-done

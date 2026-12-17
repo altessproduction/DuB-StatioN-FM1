@@ -1,0 +1,8 @@
+{
+  "what": "DuBStatioN: two MP3 decks the black keys drive, automixing in tempo, a four-band ISO filter with kill switches, a computer's audio over USB with its own tone on HOME, a dub siren whose tape echo answers it, and two send keys - the echo or the reverb takes what plays while its key is held.",
+  "displayname": "DuBStatioN",
+  "kinds": "other",
+  "image": "docs/logo.jpg",
+  "color": "#F27848",
+  "verify": "hub-e56b83ba"
+}

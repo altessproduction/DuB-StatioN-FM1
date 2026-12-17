@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: MPL-2.0
+# DuBStatioN's words for a screen reader (fm1-reader): the text on the screen <TAB> what to say.
+# A line is read as "screen text<TAB>what to say"; a word that is only spelled the same is not listed.
+# url: https://charlesvestal.github.io/fm1-base/words/
+DuBStatioN	Dub Station
+DW	dee double-you
+ISO	I S O
+EQ	E Q
+BPM	beats per minute
+USB	U S B
+FX	F X
+GLO	glow
+RESO	resonance
+OCT+	octave up
+OCT-	octave down
+K1	K 1
+K2	K 2
+K3	K 3
+K4	K 4
+M3U	M 3 U
+MP3	M P 3
+FAT12	FAT twelve
+FAT32	FAT thirty-two
+HILO	high low
+WAIL	wail
+RAMP	ramp
+SWEEP	sweep
+SPACE	space
+PULSE	pulse
+TRIANGLE	triangle
+RINGS OUT	rings out
+ENDLESS	endless
+ECHO SEND	echo send
+REVERB SEND	reverb send

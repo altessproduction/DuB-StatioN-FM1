@@ -1,0 +1,76 @@
+# queueing the next track by hand: the playlist plays (Soiree A on deck A, Soiree B waiting on B), the
+# browser picks "03 - Soiree C.mp3" (the playlist's track 2) and SAVE+Shift queues it on deck B; the
+# automix crosses into Soiree C (not Soiree B), then the order resumes with 04 - Lente (track 3). SAVE
+# alone on a file while deck A plays is refused (the log: am_enqueue deck 0 refused, state 4 = playing).
+#
+# The presses are press/release pairs, not taps: a 40 ms tap can fall whole inside one of the simulator's
+# modelled card-read stalls and never be sampled (the device latches its keys in an interrupt, the host
+# does not). A held button's edge fires at the first input pass after the press, whenever that is. The
+# encoder turns cannot be lost (they accumulate), only land late: the waits give them time to land.
+# The folders list with ".." on top once inside: MUSIQUE is [.., CLASSE, SOIREE], SOIREE is
+# [.., 01 - Soiree A, 02 - Soiree B, 03 - Soiree C, Ete Rapide]. Starting the playlist returns the app
+# to the decks page: SEL opens the list again.
+stick stick16.img
+wait 1700
+expect stk 2
+expect page 1
+expect lines 3
+turn SELECT 2
+wait 20
+expect sel 2
+press SEL
+wait 200
+release SEL
+wait 100
+expect page 0
+wait 5900
+expect busy 0
+wav queue.wav
+press SEL
+wait 200
+release SEL
+wait 300
+expect page 1
+expect sel 2
+turn SELECT -2
+wait 500
+expect sel 0
+press SEL
+wait 200
+release SEL
+wait 500
+expect sel 0
+expect lines 3
+turn SELECT 2
+wait 500
+expect sel 2
+press SEL
+wait 200
+release SEL
+wait 500
+expect sel 0
+expect lines 5
+turn SELECT 3
+wait 500
+expect sel 3
+key 25 down
+wait 100
+press SAVE
+wait 200
+release SAVE
+wait 500
+key 25 up
+turn SELECT -1
+wait 500
+expect sel 2
+press SAVE
+wait 200
+release SAVE
+wait 500
+expect busy 0
+wait 26000
+expect busy 0
+wait 24000
+expect busy 0
+wavstop
+echo queuedone

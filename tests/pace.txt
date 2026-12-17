@@ -1,0 +1,7 @@
+echo t0
+wait 100
+shot /home/z/my-project/fm1-automix/build/test/t100.png
+echo t1
+wait 100
+shot /home/z/my-project/fm1-automix/build/test/t200.png
+echo t2

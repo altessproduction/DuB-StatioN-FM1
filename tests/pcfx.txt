@@ -1,0 +1,74 @@
+# the computer's channel: HOME's four knobs while the port is the computer's (the settings page's USB row on
+# COMPUTER), the LEVEL and the knobs' bars on the screen (shots.txt takes 13-pc-home.png). pc_in.wav
+# (tests/mkpc.py) is 60 Hz and 3 kHz at -9 dBFS each, dual mono: pcfxcheck.py reads pcfx.wav and, per stage,
+# the two tones' level against the boot defaults — the fader at 50 (-12 dB both, the taper's square), the LOW
+# shelf at -12 (the 60 Hz down, the 3 kHz untouched), the HIGH shelf at +12 (the 3 kHz up, the 60 Hz untouched),
+# the DJ filter full low (the 3 kHz gone, the 60 Hz stays) and full high (the 60 Hz gone, the 3 kHz dimmed but
+# there), the filter off (both back). The knobs' values are expected as they go. Run from the project's root:
+#   build/host/dubstation_host tests/pcfx.txt build/test && python3 tests/pcfxcheck.py build/test/pcfx.wav tests/pcfx.txt
+wait 2500
+press HOME
+wait 150
+release HOME
+wait 400
+turn SELECT 10
+wait 200
+expect srow 10
+turn ALGO 1
+wait 200
+expect usbpc 1
+turn SELECT 1
+wait 200
+expect srow 11
+press HOME
+wait 150
+release HOME
+wait 600
+usb_play pc_in.wav
+wait 800
+wav pcfx.wav
+# 1. the boot defaults: the fader 100, the shelves 0, the filter off — both tones at their level
+wait 2400
+# 2. the fader at 50: both tones -12 dB (the taper's square)
+turn K1 -25 5
+wait 300
+expect pcfader 50
+wait 2100
+# 3. the LOW at -12: the 60 Hz down, the 3 kHz untouched
+turn K1 25 5
+wait 200
+expect pcfader 100
+turn K2 -12 5
+wait 300
+expect pclo -12
+wait 2100
+# 4. the HIGH at +12: the 3 kHz up, the 60 Hz untouched
+turn K2 12 5
+wait 200
+expect pclo 0
+turn K3 12 5
+wait 300
+expect pchi 12
+wait 2100
+# 5. the filter full low: the 3 kHz gone, the 60 Hz stays
+turn K3 -12 5
+wait 200
+expect pchi 0
+turn K4 -16 5
+wait 300
+expect pcfilt -16
+wait 2100
+# 6. the filter full high: the 60 Hz gone, the 3 kHz dimmed but there
+turn K4 32 5
+wait 300
+expect pcfilt 16
+wait 2100
+# 7. the filter off: both tones back at their level
+turn K4 -16 5
+wait 300
+expect pcfilt 0
+wait 2100
+usb_play off
+wait 800
+wavstop
+echo pcfx-done

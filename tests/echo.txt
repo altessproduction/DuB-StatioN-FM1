@@ -1,0 +1,67 @@
+# the echo's own menu: FX opens it (with the siren off too), its knobs slide continuously —
+# K1 feedback 1 % a step, K2 time 2 ms a step, K3 tone a semitone a step — with the intermediate
+# values checked; K4 is the DRIVE and Shift + K2 the WOW (DUB-BOX-FM1's tape). A live slide of
+# TIME glides the tape's sag, the repeats never tear, then the tail rings at the echo's
+# final, shorter time. The presses are held 130 ms: the decks' analysis stalls the simulator's UI
+wav echo.wav
+press ENV
+wait 130
+release ENV
+wait 100
+key 25 down
+spin K2 -16 5                  # DW 0,8 -> 0: this contract is the echo's tail, dry
+wait 250
+key 25 up
+key 25 down
+press ENV
+wait 130
+release ENV
+key 25 up
+wait 100
+expect revpg 0
+press FX
+wait 130
+release FX
+wait 100
+expect echpg 1
+turn K2 -40
+expect echtm 220
+turn K2 -20
+expect echtm 180
+turn K3 -30
+expect ehton 45
+turn K3 -20
+expect ehton 25
+# the SATURATION, a tenth a detent
+turn K4 20
+expect echsat 40
+turn K4 -10
+expect echsat 30
+# the fire key held: the siren sounds while it is down, and the live slides smear its repeats
+key 22 down
+wait 130
+turn K1 -5
+expect echfb 65
+turn K2 -10
+expect echtm 160
+key 25 down
+# Shift + K2: the WOW, 5 % a detent
+spin K2 9
+wait 250
+key 25 up
+expect echwow 80
+wait 1200
+key 25 down
+press FX
+wait 130
+release FX
+key 25 up
+wait 100
+expect echpg 0
+expect siren 1
+key 22 up
+wait 200
+expect siren 0
+wait 1600
+wavstop
+echo scenario-done

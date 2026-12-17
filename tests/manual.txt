@@ -1,0 +1,166 @@
+# the manual mode (1.11.0): the automix off, each deck the user's alone — SAVE loads deck A, Shift+SAVE deck B,
+# the transport keys drive each deck, both may play together, and nothing starts by itself. Then the automix on
+# opens the playlist and is switched off again mid-track: the plan lets the decks go, the playing track ends
+# unheard after itself, the loaded one waits until Op6 starts it, and Op1 plays the finished one from its top.
+# The list: the root is [MUSIQUE, SAMPLES, PLAYLIST], MUSIQUE is [.., CLASSE, SOIREE], SOIREE is
+# [.., 01 - Soiree A, 02 - Soiree B, 03 - Soiree C, Ete Rapide]. The presses are press/release pairs, not taps
+# (a 40 ms tap can fall whole inside one of the simulator's modelled card-read stalls and never be sampled).
+set automix 0
+stick stick16.img
+wait 1700
+expect stk 2
+expect page 1
+expect lines 3
+press SEL                    # into MUSIQUE
+wait 200
+release SEL
+wait 800
+expect lines 3
+turn SELECT 2
+wait 500
+expect sel 2
+press SEL                    # into SOIREE
+wait 200
+release SEL
+wait 800
+expect lines 5
+expect sel 0
+turn SELECT 1
+wait 500
+expect sel 1
+press SAVE                   # deck A takes 01 - Soiree A
+wait 200
+release SAVE
+wait 1500
+expect open 0                # no playlist opened: the deck is the user's
+expect stateA 2              # READY: it waits at its top
+expect trackA 0
+expect totalA 1415808
+expect posA -1
+wav manual.wav
+# 1. deck A loaded: it waits at its top, nothing plays by itself
+wait 700
+# 2. Op1: deck A plays
+key 1 down
+wait 150
+key 1 up
+wait 1600
+expect stateA 4
+turn SELECT 1
+wait 500
+expect sel 2
+# 3. Shift+SAVE: deck B loaded under deck A's play, deck A alone
+key 25 down
+wait 100
+press SAVE
+wait 200
+release SAVE
+key 25 up
+wait 1800
+expect stateB 2
+expect trackB 0
+expect totalB 1415808
+expect starveA 0
+# 4. Op6: deck B starts too, the two play together
+key 13 down
+wait 150
+key 13 up
+wait 1800
+expect stateB 4
+# 5. Op1: deck A holds, deck B alone
+key 1 down
+wait 150
+key 1 up
+wait 1800
+expect pausedA 1
+expect stateB 4
+# 6. Op1: deck A plays again, both
+key 1 down
+wait 150
+key 1 up
+wait 1600
+# 7. Op7: deck B's cue is taken where B is, the play goes on
+key 15 down
+wait 150
+key 15 up
+wait 800
+expect cueB 1
+expect cueatB 250112
+wait 1200
+# 8. Op7: deck B back to its point and held, deck A alone
+key 15 down
+wait 150
+key 15 up
+wait 1800
+expect pausedB 1
+expect stateB 3
+# 9. Op1: deck A holds too, the room is silent
+key 1 down
+wait 150
+key 1 up
+wait 1800
+expect pausedA 1
+expect pausedB 1
+# 10. Op6: deck B plays from its point, deck A held
+key 13 down
+wait 150
+key 13 up
+wait 1800
+expect stateB 4
+expect pausedA 1
+# 11. Op1: deck A plays again, both
+key 1 down
+wait 150
+key 1 up
+wait 1200
+# 12. Op3: deck A's pull-up, the sweep through the echo
+key 5 down
+wait 150
+key 5 up
+wait 600
+expect rewA 1
+wait 3400
+expect rewA 0
+# 13. deck A back at its top and playing, both
+wait 1500
+expect posA 65024
+# 14. the playlist opens (the automix on): deck A plays Soiree A, deck B loads Soiree B
+set automix 1
+turn SELECT -1
+wait 500
+expect sel 1
+press SAVE
+wait 200
+release SAVE
+wait 8000
+expect open 1
+expect stateA 4
+expect trackA 1
+expect trackB 2
+expect playing 1
+# 15. the automix off, mid-track: the plan lets the decks go, deck A alone, deck B waits
+set automix 0
+wait 2500
+expect stateB 2
+wait 28000
+wait 4000
+expect over 1
+expect stateA 4
+expect stateB 2
+# 16. the playing track is over: nothing started by itself
+wait 1200
+# 17. Op6: the user starts deck B
+key 13 down
+wait 150
+key 13 up
+wait 1800
+expect stateB 4
+# 18. Op1: deck A plays from its top again, both
+key 1 down
+wait 150
+key 1 up
+wait 1800
+expect stateA 4
+expect posA 85504
+wavstop
+echo manual-done

@@ -1,0 +1,11 @@
+# first contact: does the app start at all, without a stick (the port then keeps looking: stk 1);
+# the splash: the logo's lit pixels, exactly what src/logo.h holds (make_logo.py prints the count)
+echo boot
+expect splash_lit.0.239 27925
+splashshot splash.png
+wait 3000
+shot boot.png
+echo stk
+expect stk 1
+wait 2000
+echo done

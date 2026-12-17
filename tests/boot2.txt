@@ -1,0 +1,3 @@
+wait 400
+shot boot.png
+echo booted

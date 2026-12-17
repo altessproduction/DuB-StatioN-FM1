@@ -1,0 +1,84 @@
+# the computer's audio through the FM-1: the port in COMPUTER mode (set usb_pc 1, as the settings page's USB row does),
+# usb_play streams pc_in.wav (tests/mkpc.py: 60 Hz and 3 kHz at -9 dBFS each) as a computer would (fm1.toml
+# usb_audio_out, app.h APP_USB_ROUTE). The computer's audio joins the players' bus before the ISO: at the ISO's neutral
+# the two tones come out at their level; the SUB kill (the first white key, w0: a press cuts, the next lets through)
+# drops the 60 Hz and leaves the 3 kHz; the COMPUTER row at -12 dB drops both by 12 dB; usb_play off is silence.
+# computercheck.py reads computer.wav for it. Run from the project's root:
+#   python3 tests/mkpc.py build/host && build/host/dubstation_host tests/computer.txt build/host
+#   && python3 tests/computercheck.py build/host/computer.wav
+# The port settles before the stream, and the master finishes its start before the recording (the presses are held
+# 150 ms: a quick tap can fall whole inside a stall of the main loop). The two rows are walked on the settings page
+# first, by their own controls: USB turned to COMPUTER, the COMPUTER row down to -12 dB and back to 0 dB. The reverb
+# is put off first (Shift + K2 on the ENV page): its return does not pass the ISO, it would sit under the kill's
+# floor and warm the neutral-level pair
+wait 2500
+press ENV
+wait 130
+release ENV
+wait 200
+key 25 down
+spin K2 -16 5                   # DW 80 % -> 0
+wait 250
+key 25 up
+wait 200
+key 25 down                     # Shift + ENV: out of the reverb's page
+press ENV
+wait 130
+release ENV
+key 25 up
+wait 300
+press HOME
+wait 130
+release HOME
+wait 300
+turn SELECT 10                  # the USB row, the eleventh
+wait 200
+expect srow 10
+turn ALGO 1                     # USB STICK -> COMPUTER
+wait 200
+expect usbpc 1
+turn SELECT 1                   # the COMPUTER row, the last
+wait 200
+expect srow 11
+shot computer-settings.png
+turn PRESET 1                   # 0 -> -12 dB: the page's lower value, a detent a step of 3 dB (one step a turn)
+wait 200
+turn PRESET 1
+wait 200
+turn PRESET 1
+wait 200
+turn PRESET 1
+wait 200
+expect pcatt 4
+turn ALGO 1                     # and back up to 0 dB, the upper value
+wait 200
+turn ALGO 1
+wait 200
+turn ALGO 1
+wait 200
+turn ALGO 1
+wait 200
+expect pcatt 0
+press HOME
+wait 130
+release HOME
+wait 300
+usb_play pc_in.wav
+wait 300
+wav computer.wav
+wait 1000
+key w0 down
+wait 150
+key w0 up
+wait 1000
+key w0 down
+wait 150
+key w0 up
+wait 600
+set pc_att 4
+wait 1000
+set pc_att 0
+wait 400
+usb_play off
+wait 1000
+wavstop

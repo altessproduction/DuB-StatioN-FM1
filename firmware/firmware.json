@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "dubstation",
+  "name": "DuBStatioN",
+  "author": "altessproduction",
+  "license": "MPL-2.0",
+  "tagline": "two decks, automix at tempo, MP3 from a USB stick or a computer over USB through the ISO filter, a dub siren whose tape echo answers every time, two send keys into the echo and the reverb, a four-band ISO filter",
+  "description": "DuBStatioN turns the FM-1 into a dub station: two MP3 decks that automix in tempo, a four-band ISO filter with kill switches and a computer's audio over USB, a dub siren whose tape echo answers it every time, a master reverb, and two send keys throwing whatever plays into the echo or the reverb.",
+  "tags": ["sequencer", "sampler"],
+  "install": "https://github.com/altessproduction/DuB-StatioN-FM1/releases",
+  "source": "https://github.com/altessproduction/DuB-StatioN-FM1",
+  "screenshot": "docs/screenshot.png",
+  "hardware": {
+    "models": ["FM-1"],
+    "flash": ["856014", "B36014"],
+    "features": ["usb-audio-in", "usb-audio-out", "usb-midi-host", "screen-reader"]
+  },
+  "credits": "Built on fm1-base and felucca-bsp (MPL-2.0), the USB stick code from fm1-usb-stick (MIT) and minimp3 (CC0). The dub siren and the tape echo come from the same author's DUB-BOX-FM1."
+}

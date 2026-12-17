@@ -1,0 +1,17 @@
+# the echo answers the siren every time, no matter what came before: the FX page is never opened,
+# thirteen seconds pass in silence (any queue the old design kept was long dead), then two fires —
+# a full hold and a short tap. The fire key's LEVEL gates the render (the main loop publishes its
+# scan; no edge for a stall to eat), and the tape turns on the siren's send alone. answercheck.py
+# reads the recording: an answer under each release, or the scenario fails
+wav answer.wav
+wait 13000
+key 22 down
+wait 1500
+key 22 up
+wait 1200
+key 22 down
+wait 130
+key 22 up
+wait 1200
+wavstop
+echo scenario-done

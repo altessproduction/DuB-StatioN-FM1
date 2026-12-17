@@ -1,0 +1,35 @@
+# the playlist from an M3U on the stick: open it, play it, and let two transitions pass
+# (the root also holds the pads' SAMPLES folder: the list is MUSIQUE, SAMPLES, PLAYLIST)
+stick stick16.img
+wait 1700
+expect stk 2
+expect page 1
+expect lines 3
+shot list.png
+turn SELECT 2
+wait 20
+expect sel 2
+press SEL
+wait 16000
+expect busy 0
+expect plist 1
+expect pln 5
+wait 6000
+expect playing 1
+expect track 1
+expect bpmA 1200
+expect master 1200
+shot decks.png
+wav out.wav
+wait 42000
+expect transitions 2
+# (the track cadence depends on each tempo's estimate: not asserted here)
+shot decks2.png
+wait 45000
+expect transitions 4
+expect playing 1
+wavstop
+expect starveA 0
+expect starveB 0
+shot decks3.png
+echo scenario-done

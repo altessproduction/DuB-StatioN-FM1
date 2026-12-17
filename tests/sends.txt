@@ -1,0 +1,95 @@
+# the two momentary sends: the last white key (w15) throws the program into the echo, the one before it (w14) into
+# the reverb, while held — released, the send is gone and the FX ring out (the tape's tail, the reverb's ROOM).
+# The send's source is the players' bus after the ISO, so the decks and the computer go through the same gate: the
+# first parts stream the computer (set usb_pc 1 — the settings walk is computer.txt's job), the last part plays a
+# stick's MP3 on deck A (01 kick.mp3, the pads' sample). send_in.wav (tests/mkpc.py) is 1.5 s of silence, one 1.0 s
+# burst of 440 Hz at -9 dBFS (1.5 to 2.5 s of the file), then silence to 10 s: what the echo must repeat when the
+# key is held over it, and the reference that must stay silent when none is. The reverb is put off first thing
+# would cover the tape's repeats with its own tail — no: it is put off AFTER the reverb's own two parts, which
+# need it on; the echo's parts and the stick's run with it off. sendscheck.py reads the five recordings for it.
+# Run from the project's root:
+#   python3 tests/mkpc.py build/test && build/host/dubstation_host tests/sends.txt build/test
+#   && python3 tests/sendscheck.py build/test
+wait 2500
+set usb_pc 1
+wait 500
+expect usbpc 1
+# --- the reverb's send: the reference first (no key), then the key held over the burst ---
+usb_play send_in.wav
+wait 300
+wav sends-rev-b.wav
+wait 6000                       # the burst lands ~1.2 s into the wav, then 4 s of its tail
+usb_play off
+wait 600
+wavstop
+usb_play send_in.wav
+wait 300
+wav sends-rev-a.wav
+wait 800                        # the key down at ~0.8, the burst starts ~1.2
+key w14 down
+wait 1500                       # held to ~2.3: the whole burst (it ends ~2.2)
+key w14 up
+wait 4000                       # the tail rings out; the reference's stays silent
+usb_play off
+wait 600
+wavstop
+# --- the reverb off, so the echo's repeats stand alone ---
+press ENV
+wait 130
+release ENV
+wait 200
+turn K2 -20                     # DW 80 % -> 0, five % a step
+wait 200
+key b10 down                    # Shift + ENV: out of the reverb's page
+wait 100
+press ENV
+wait 130
+release ENV
+wait 100
+key b10 up
+wait 300
+# --- the echo's send: the reference (no key: the tape must stay asleep), then the key held ---
+usb_play send_in.wav
+wait 300
+wav sends-echo-b.wav
+wait 6000
+usb_play off
+wait 600
+wavstop
+usb_play send_in.wav
+wait 300
+wav sends-echo-a.wav
+wait 800
+key w15 down
+wait 1500
+key w15 up
+wait 4200                       # the repeats ring the tape's tail out
+usb_play off
+wait 600
+wavstop
+# --- stick mode: the same echo send, from deck A ---
+set usb_pc 0
+wait 800
+stick stick16.img
+wait 2500
+expect stk 2
+turn SELECT 1                   # SAMPLES, the second line of the root
+wait 100
+press SEL
+wait 130
+release SEL
+wait 800
+expect lines 5                  # "..", then the pads' four samples
+turn SELECT 1                   # 01 kick.mp3 (0 is the way up)
+wait 100
+wav sends-stick.wav
+key w15 down                    # the send held from before the deck starts to past its end
+wait 200
+press SEL
+wait 130
+release SEL
+wait 4200
+key w15 up
+wait 4500                       # the kick's repeats ring out
+wavstop
+echo scenario-done

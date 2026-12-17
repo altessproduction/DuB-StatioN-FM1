@@ -1,0 +1,246 @@
+# the players' transport, the black keys: Op1/Op6 hold their deck (its clock and its sound stop; the LED blinks
+# while it plays), Op2/Op7 are a real cue — the first press memorises where the track is, playing or held, and
+# the play goes on; the presses after it bring the track back to that point and hold it there (Op1/Op6 lets it
+# go from the point); Shift held with the key erases the point, the track stays where it is —, Op3/Op8 the
+# pull-up: the deck's sound sweeps backwards, faster to the end, the echo's send takes it, and after four
+# seconds the deck is back at its top and plays (the cue point survives it). The PLAY button keeps the whole
+# unit's pause; the old Op1 (the same thing twice) is gone. The stick mounts, SEL takes the playlist (the
+# automix plays deck A and arms deck B for the transition to come), both analyses settle, then the recording
+# stages. Op6 holds deck B first (it waits, silent: deck A is heard alone), and deck A is walked through its
+# cue: it plays, Op1 holds it, Op1 lets it go, Op2 takes a point while it plays (the sound goes on), Op2 brings
+# it back to the point (held: the sound dead), Op1 lets it go from the point, Shift and Op2 erase the point
+# (the play never stops), Op2 takes a new one, Op1 holds the deck, Shift and Op2 erase the point while it
+# holds, Op2 takes the point where it holds, Op1 lets it go, Op3 pulls the deck back (the point survives), Op2
+# brings it back from the top to the point, Op1 lets it go. Then Op1 holds deck A (deck B is heard alone):
+# Shift and Op7 with no point to erase, Op7 takes deck B's point, Op7 goes back to it, Op6 lets it go, Op8
+# pulls it back. The positions are the simulation's own numbers, deterministic as the boot test's. Run from
+# the project's root:
+#   build/host/dubstation_host tests/player.txt build/test && python3 tests/playercheck.py build/test/player.wav tests/player.txt
+stick stick16.img
+wait 1700
+expect stk 2
+turn SELECT 2                  # MUSIQUE -> SAMPLES -> PLAYLIST.M3U
+wait 200
+press SEL
+wait 130
+release SEL
+wait 15000                     # the automix's first track plays, both analyses settled
+expect hold 0
+wav player.wav
+# 1. deck A plays (deck B, armed by the automix for the transition to come, is silent until its start)
+wait 1200
+expect posA 531968
+# 2. Op6 holds deck B (its start still to come); deck A plays
+key 13 down
+wait 150
+key 13 up
+wait 300
+expect pausedB 1
+wait 2800
+expect posA 675328
+# 3. Op1: deck A holds — the sound dead, its place frozen
+key 1 down
+wait 150
+key 1 up
+wait 300
+expect pausedA 1
+expect posA 675328
+wait 2200
+expect posA 675328                   # still held
+# 4. Op1: deck A goes on from where it held
+key 1 down
+wait 150
+key 1 up
+wait 300
+expect pausedA 0
+wait 1000
+expect posA 739328                   # gone on from there
+wait 1500
+# 5. Op2, the first press: the point is taken where the track is, and the play goes on
+key 3 down
+wait 150
+key 3 up
+wait 300
+expect cueA 1
+expect cueatA 805376                 # where the track was at the press
+expect pausedA 0
+expect stateA 4
+wait 1500
+expect posA 891648                   # gone on past the point: the press did not stop the play
+# 6. Op2 again: the track is back at the point, held there
+key 3 down
+wait 150
+key 3 up
+wait 300
+expect cueA 1
+expect cueatA 805376                 # the point unchanged
+expect pausedA 1
+expect stateA 3                 # armed anew at the point, waiting
+wait 1500
+expect pausedA 1
+expect cueatA 805376
+# 7. Op1: deck A plays from the point
+key 1 down
+wait 150
+key 1 up
+wait 300
+expect pausedA 0
+expect stateA 4
+wait 1000
+expect posA 868864                   # just past the point
+wait 1500
+# 8. Shift and Op2: the point is erased, the track plays on
+key 25 down
+wait 150
+key 3 down
+wait 150
+key 3 up
+wait 150
+key 25 up
+wait 300
+expect cueA 0
+expect pausedA 0
+expect stateA 4
+wait 1500
+# 9. Op2: a new point, further on
+key 3 down
+wait 150
+key 3 up
+wait 300
+expect cueA 1
+expect cueatA 1034496
+expect pausedA 0
+wait 1500
+# 10. Op1: deck A holds
+key 1 down
+wait 150
+key 1 up
+wait 300
+expect pausedA 1
+expect posA 1120768
+wait 1200
+expect posA 1120768
+# 11. Shift and Op2 while it holds: the point is erased, the deck stays held
+key 25 down
+wait 150
+key 3 down
+wait 150
+key 3 up
+wait 150
+key 25 up
+wait 300
+expect cueA 0
+expect pausedA 1
+wait 1200
+# 12. Op2: the point is taken where the deck holds, and the deck stays held
+key 3 down
+wait 150
+key 3 up
+wait 300
+expect cueA 1
+expect cueatA 1120768                 # the point is the held place
+expect posA 1120768
+expect pausedA 1
+wait 1200
+expect pausedA 1
+# 13. Op1: deck A goes on from the point it holds
+key 1 down
+wait 150
+key 1 up
+wait 300
+expect pausedA 0
+wait 2800
+# 14. Op3: deck A's pull-up — backwards, faster to the end, through the echo; back at its top, the point kept
+key 5 down
+wait 150
+key 5 up
+wait 300
+expect rewA 1
+wait 4600                      # the four seconds and the handover to the top
+expect rewA 0
+expect cueA 1
+expect cueatA 1120768                 # the point outlived the pull-up
+expect posA 40704                   # the deck is back at its top, playing (the simulation's own number)
+wait 1200
+# 15. Op2: from the top, back to the point, held there
+key 3 down
+wait 150
+key 3 up
+wait 300
+expect pausedA 1
+expect stateA 3
+wait 1500
+expect pausedA 1
+# 16. Op1: deck A plays from the point again
+key 1 down
+wait 150
+key 1 up
+wait 300
+expect pausedA 0
+expect stateA 4
+wait 1000
+expect posA 1184256                   # just past the point
+wait 1500
+# 17. Op1 holds deck A: deck B's stages are heard on deck B alone
+key 1 down
+wait 150
+key 1 up
+wait 300
+expect pausedA 1
+wait 1500
+expect posA 1250560
+# 18. deck B: Shift and Op7 with no point to erase — nothing changes
+key 25 down
+wait 150
+key 15 down
+wait 150
+key 15 up
+wait 150
+key 25 up
+wait 300
+expect cueB 0
+expect pausedB 1
+wait 1200
+# 19. Op7: deck B's point is taken where it waits, and the deck stays held
+key 15 down
+wait 150
+key 15 up
+wait 300
+expect cueB 1
+expect cueatB 3550
+expect pausedB 1
+wait 1500
+expect pausedB 1
+# 20. Op7 again: deck B is back at its point, held there
+key 15 down
+wait 150
+key 15 up
+wait 300
+expect cueB 1
+expect cueatB 3550
+expect pausedB 1
+expect stateB 3
+wait 1500
+expect pausedB 1
+# 21. Op6: deck B plays from its point
+key 13 down
+wait 150
+key 13 up
+wait 300
+expect pausedB 0
+expect stateB 4
+wait 2500
+# 22. Op8: deck B's pull-up — the point survives it too
+key 17 down
+wait 150
+key 17 up
+wait 300
+expect rewB 1
+wait 4600
+expect rewB 0
+expect cueB 1
+expect cueatB 3550
+expect posB 42715                   # the deck is back at its top, playing (the simulation's own number)
+wait 1200
+wavstop
+echo player-done

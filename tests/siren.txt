@@ -1,0 +1,109 @@
+# the dub siren: the second-to-last black key (22) is the fire key, momentary — the voice sounds while
+# it is held, dry and straight in, and stops when it is let go (the echo module rings itself out). The
+# LFO button walks the module's two pages, the third press leaves it: no Shift in the walk any more.
+# Page 1: K1 the préset (DUBSTATION's twelve, P loads them too — the voice's shape only), K2 the wave,
+# K3 the pitch, K4 the echo's send, Shift + K4 the reverb's. Page 2: K1 the sweep, K2 the rate, K3 the
+# LFO's wave, K4 the sync, Shift + K4 the gain (a hand on the rate, A's or K2's, takes the sync off).
+# The echo module's knobs live behind FX only. The presses are held 130 ms: the decks' analysis stalls
+# the simulator's UI, and a quick tap would fall whole inside a stall
+wav siren.wav
+key 22 down
+wait 130
+expect siren 1
+key 22 up
+wait 100
+expect siren 0
+# in, at the first page
+press LFO
+wait 130
+release LFO
+wait 100
+expect sirpg 1
+expect sirpre 0
+# P loads the présets: DOUCE, two on from WAIL — the voice only: the wave changes, the sends and the
+# level do not
+turn PRESET 1
+wait 100
+turn PRESET 1
+wait 100
+expect sirpre 2
+expect sirwav 0
+expect sires 100
+expect sirgn -6
+# K2 the wave, K3 the pitch, K4 the echo's send, down to a dry voice
+turn K2 1
+wait 100
+expect sirwav 1
+turn K3 4
+wait 100
+expect sirton 25
+turn K4 -100 2
+wait 100
+expect sires 0
+# the second page
+press LFO
+wait 130
+release LFO
+wait 100
+expect sirpg 2
+turn K1 5
+wait 100
+expect sirswp 9
+turn K2 5
+wait 100
+expect sirspd 26
+turn K3 1
+wait 100
+expect sirlfw 1
+turn K4 1
+wait 100
+expect sirsyn 1
+key 25 down
+# Shift + K4: the siren's GAIN, dB
+turn K4 -6
+key 25 up
+wait 100
+expect sirgn -12
+# a hand on the rate, A's here, takes the sync off
+turn ALGO 1
+wait 100
+expect sirsyn 0
+# the third press leaves the module
+press LFO
+wait 130
+release LFO
+wait 100
+expect sirpg 0
+# the echo module, behind FX: its own knobs, the siren's send is not among them
+press FX
+wait 130
+release FX
+wait 100
+expect echpg 1
+turn K1 -5
+wait 100
+expect echfb 65
+turn K2 -50 5
+wait 100
+expect echtm 200
+# and the fire sounds once more, held, the echo's send back up: a two-second WAIL, then the tail
+press LFO
+wait 130
+release LFO
+wait 100
+expect sirpg 1
+turn PRESET -2
+wait 100
+expect sirpre 0
+expect sirwav 0
+turn K4 100 2
+wait 100
+expect sires 100
+key 22 down
+wait 2000
+key 22 up
+wait 2500
+expect siren 0
+wait 1000
+wavstop
+echo scenario-done

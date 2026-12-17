@@ -1,0 +1,103 @@
+# every page of every module, for the guide's screenshots. The stick mounts, the app opens its list
+# at boot: the first shot IS the list. SEL then takes the first line (the automix plays), the decks
+# get their long analysis wait, and the walk goes HOME (settings, its lower rows scrolled into view), GLO x4 (the
+# ISO's four pages, 400
+# ms apart so no press is eaten by a stall), FX (echo), ENV (reverb), LFO x2 (the siren's two pages).
+# Run from build/test: ../host/dubstation_host ../../tests/shots.txt .
+stick stick16.img
+wait 1700
+expect stk 2
+splashshot splash.png
+shot 01-list.png
+wait 2500                      # out of the stick's boot stall, the turns land from here
+turn SELECT 2                  # MUSIQUE -> SAMPLES -> PLAYLIST.M3U
+wait 200
+press SEL                      # a playlist line: play from here
+wait 130
+release SEL
+wait 15000                     # the automix's analysis settles, both decks show their state
+shot 02-decks.png
+key 3 down                     # Op2: deck A's cue point is taken where the track plays (1.10.0)
+wait 150
+key 3 up
+wait 400
+shot 02b-decks-cue.png         # the word said (CUE SET and its time), the CUE mark lit
+press HOME
+wait 130
+release HOME
+wait 400
+shot 03-settings.png
+turn SELECT 20                  # the cursor to the last row: the lower rows come into view (USB, COMPUTER)
+wait 300
+shot 12-settings-usb.png
+turn SELECT -20
+wait 300
+press GLO
+wait 130
+release GLO
+wait 400
+shot 04-iso-volume.png
+press GLO
+wait 130
+release GLO
+wait 400
+shot 05-iso-cutoff.png
+press GLO
+wait 130
+release GLO
+wait 400
+shot 06-iso-reso.png
+press GLO
+wait 130
+release GLO
+wait 400
+shot 07-iso-eq.png
+press FX
+wait 130
+release FX
+wait 400
+shot 08-echo.png
+press ENV
+wait 130
+release ENV
+wait 400
+shot 09-reverb.png
+press LFO
+wait 130
+release LFO
+wait 400
+shot 10-siren-presets.png
+press LFO
+wait 130
+release LFO
+wait 400
+shot 11-siren-modulation.png
+# the computer's channel on HOME: the port turned to COMPUTER in the settings, the knobs given some values, the
+# stream running so the LEVEL's bars are live
+press HOME
+wait 130
+release HOME
+wait 400
+turn SELECT 10                 # the cursor to the USB row
+wait 200
+turn ALGO 1                    # USB STICK -> COMPUTER
+wait 200
+expect usbpc 1
+press HOME
+wait 130
+release HOME
+wait 800                       # the port settles on the computer's side; the decks starve silent
+usb_play pc_in.wav
+wait 800                       # the stream runs: the LEVEL's bars live
+turn K1 -10 5
+wait 200
+turn K2 3 5
+wait 200
+turn K3 -3 5
+wait 200
+turn K4 5 5
+wait 200
+expect pcfilt 5
+wait 1200                      # the bars settle on the stream, the header's message gone
+shot 13-pc-home.png
+echo shots-done

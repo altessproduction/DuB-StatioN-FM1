@@ -1,0 +1,50 @@
+# the reverb: the ENV button opens its page (Shift + ENV out), K1 ROOM, K2 DAMP, K3 CUTOFF, K4 RESO,
+# Shift + K2 DW. DW 0,8 at boot, DUBSTATION's: the scenario takes it down to 0 first, captures dry,
+# then wet at DW 80: isocheck.py's reverb part reads the wetted band up. The send is momentary — the
+# wet stretch holds the second-to-last white key (w14), the only thing that feeds the bank now; the
+# mix itself never passes through. The return lands straight at the master, outside the kill
+# switches. The presses are held 130 ms: the decks' analysis stalls the simulator's UI
+stick stick16.img
+wait 1700
+expect stk 2
+turn SELECT 2
+press SEL
+wait 6000
+expect busy 0
+press ENV
+wait 130
+release ENV
+wait 80
+expect revpg 1
+key 25 down
+spin K2 -16 5                  # DW 0,8 down to 0: the dry stretch first, as before
+wait 250
+key 25 up
+expect revdw 0
+wav reverb.wav
+wait 2500                     # the first stretch: dry, DW at zero
+key 25 down
+# DW, 5 % a detent
+spin K2 16
+wait 250
+key 25 up
+expect revdw 80
+spin K4 10
+wait 250
+# ROOM 2.2 s down to about half a second
+spin K1 -9
+wait 250
+expect revroom 46
+key w14 down                  # the reverb's send: the wet stretch must be fed by the key now — the mix alone
+wait 2500                     # leaves the bank asleep. The next stretch: wet
+key w14 up
+key 25 down
+press ENV                     # Shift + ENV: out
+wait 130
+release ENV
+key 25 up
+wait 80
+expect revpg 0
+expect revdw 80
+wavstop
+echo scenario-done

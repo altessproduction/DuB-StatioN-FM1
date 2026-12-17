@@ -1,0 +1,29 @@
+# the ROOM saturation repro: DW 0,8 at boot (the sends mean something from the start), ROOM cranked
+# from 2.2 s to the 8 s stop, the siren at its defaults (gain -6 dB, ECHO send 100 %, REVERB send 35 %)
+# fired three times. Before the comb normalization the wet ran at 1/(1-g) a comb — x45 a comb at ROOM
+# 8, four summing — and the shaper ate the whole mix: the "saturation" and the echo drowned under it.
+# roomcheck.py reads the recording: no railing, the wet rings and decays over ROOM, the echo's repeats
+# heard after the release. The presses are held 130 ms where a page opens: the deck's analysis stalls
+# the simulator's UI
+press ENV
+wait 130
+release ENV
+wait 80
+expect revpg 1
+spin K1 8 5                   # ROOM, a quarter octave a detent: 2.2 s up to the 8 s stop
+expect revroom 800
+wav roomfix.wav
+key 22 down
+wait 1200
+key 22 up
+wait 3000
+key 22 down
+wait 1200
+key 22 up
+wait 3000
+key 22 down
+wait 1200
+key 22 up
+wait 5600
+wavstop
+echo scenario-done

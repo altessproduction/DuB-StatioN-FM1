@@ -1,0 +1,8 @@
+# minimal: boot state, one hold, the tail
+wav mini.wav
+key 22 down
+wait 1500
+key 22 up
+wait 4000
+wavstop
+echo scenario-done

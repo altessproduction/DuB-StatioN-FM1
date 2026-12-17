@@ -1,0 +1,112 @@
+# the ISO filter: the four first white keys are its kill switches (the key lit while the band passes,
+# blinking while it is cut), GLO walks the four pages of their knobs (VOL, FREQ, RES, EQ; Shift+GLO
+# out). At neutral — nothing killed, every knob at zero — the split is skipped: the output is exactly
+# the source. The pages' third strip draws the curve and the spectrum that crosses it (the shot at the
+# end is there to look at); isocheck.py reads the recording for the kill's hole and the mids that stay.
+# The presses are held 130 ms: the decks' analysis stalls the simulator's UI, and a quick tap would
+# fall whole inside a stall
+stick stick16.img
+wait 1700
+expect stk 2
+turn SELECT 2
+press SEL
+wait 6000
+expect busy 0
+press ENV
+wait 130
+release ENV
+wait 100
+key 25 down
+spin K2 -16 5                  # DW 0,8 -> 0: the ISO's contract is the dry path
+wait 250
+key 25 up
+key 25 down
+press ENV
+wait 130
+release ENV
+key 25 up
+wait 100
+wav iso.wav
+wait 400
+expect isoneu 1
+expect isok 0
+key 0 down                     # the SUB's kill switch: cut
+wait 130
+key 0 up
+wait 200
+expect isok 1
+expect isoneu 0
+wait 2000
+key 0 down                     # ... passes again
+wait 130
+key 0 up
+wait 200
+expect isok 0
+expect isoneu 1
+press GLO                      # the pages: VOL, then FREQ, RES, EQ, a knob each, and back to zero
+wait 130
+release GLO
+wait 80
+expect isopg 0
+spin K1 -18
+wait 250
+expect isov0 -18
+spin K1 18
+wait 250
+expect isov0 0
+press GLO
+wait 130
+release GLO
+wait 80
+expect isopg 1
+# the SUB's centre, up against its span's top
+spin K1 24
+wait 250
+expect isof0 120
+spin K1 -12
+wait 250
+expect isof0 60
+press GLO
+wait 130
+release GLO
+wait 80
+expect isopg 2
+spin K2 25
+wait 250
+expect isoq1 25
+spin K2 -25
+wait 250
+expect isoq1 0
+press GLO
+wait 130
+release GLO
+wait 80
+expect isopg 3
+spin K3 7
+wait 250
+expect isoe2 7
+spin K3 -7
+wait 250
+expect isoe2 0
+shot iso.png
+key 25 down
+press GLO                      # Shift + GLO: out
+wait 130
+release GLO
+key 25 up
+wait 80
+expect isopg -1
+key 2 down                     # the BASS's kill, the music going while it is cut
+wait 130
+key 2 up
+wait 250
+expect isok 2
+wait 2200
+key 2 down
+wait 130
+key 2 up
+wait 300
+expect isok 0
+wait 1500
+wavstop
+echo scenario-done

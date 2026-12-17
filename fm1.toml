@@ -1,0 +1,46 @@
+# DuBStatioN for the FM-1: the build settings (fm1-base's tools/build.py)
+name = "DuBStatioN"             # APP_NAME is in app.h; this names the build's files, in lower case: dubstation.fwsc
+title = "DuBStatioN"            # the firmware.json name people see (else it takes usb_manufacturer)
+id_prefix = "FM-1_23456"        # package identity, ours alone, FIXED: the hub keeps one FM-1_ number per firmware, the same from release to release ("same asset name, same FM-1_ number: players press Install and are on the new version"), so id_fixed leaves the prefix alone — no digits are appended, dev and release answer FM-1_23456 alike. The earlier scheme, the prefix + the version's six digits (1.5.0 = FM-1_95010500), is gone
+id_fixed = true                 # unless this is set the build appends "00" (dev) or XXYYZZ (release) to id_prefix
+usb_manufacturer = "altessproduction"
+usb_product = "DuBStatioN FM-1"
+words = "words.tsv"
+
+# Two decks playing MP3 from a USB stick, or a computer playing through the FM-1: the port is a USB host for the stick
+# (felucca-bsp's bulk-only mass storage, reached from the main loop) or the computer's device (the settings' USB row), so
+# no Bluetooth. usb_audio_out: the computer's audio is the app's input (app.h APP_USB_ROUTE: through the ISO filter).
+# usb_audio_in stays true although the app does not record: felucca-bsp drops the output without the input (chip/usb.c,
+# #if !FELUCCA_UAC sets FELUCCA_UAC_OUT to 0), and the computer then sees a MIDI device alone, no sound card; on, the
+# computer also gets the unit's master on the FM-1's input (the platform's own tap). The two rings are lent from the
+# audio area (usb_audio_mem = "app": app.c pc_rings), ordinary RAM having no room for them
+ble = false
+usb_host = true
+usb_host_msc = true
+usb_audio_in = true
+usb_audio_out = true
+usb_audio_mem = "app"
+# the firmware carries a USB audio interface now: the serial number mixes the configuration (build.py usb_serial), so a
+# computer that knew the 1.3 device binds the audio drivers to the new one instead of keeping the MIDI-only binding
+usb_serial = true
+
+# third-party code kept apart (tools/build.py's register check leaves these): the MP3 decoder's NEON paths carry
+# inline assembly that is never compiled for the FM-1 (MINIMP3_NO_SIMD)
+vendored = ["minimp3", "stick"]
+
+# the FM-1 has no libc headers: these two give the MP3 decoder what it includes
+include = ["shim"]
+
+# the site (tools/make_site.py) and firmware hubs: what this firmware is built from
+tagline = "two decks, automix at tempo, MP3 from a USB stick or a computer over USB through the ISO filter, a dub siren whose tape echo answers every time, two send keys into the echo and the reverb, a four-band ISO filter"
+repo = "https://github.com/altessproduction/DuB-StatioN-FM1"
+licence = "MPL-2.0"
+credits = "Built on fm1-base and felucca-bsp (MPL-2.0), the USB stick code from fm1-usb-stick (MIT) and minimp3 (CC0). The dub siren and the tape echo come from the same author's DUB-BOX-FM1."
+
+# the release's firmware.json (a release build refuses without them; fm1-base's docs/FIRMWARE-JSON.md)
+author = "altessproduction"
+# the hub's fmhub.json "what" is this text too (plain English, 300 characters at the most: it is 296)
+description = "DuBStatioN turns the FM-1 into a dub station: two MP3 decks that automix in tempo, a four-band ISO filter with kill switches and a computer's audio over USB, a dub siren whose tape echo answers it every time, a master reverb, and two send keys throwing whatever plays into the echo or the reverb."
+tags = ["sequencer", "sampler"]
+install = "https://github.com/altessproduction/DuB-StatioN-FM1/releases"
+screenshot = "docs/screenshot.png"

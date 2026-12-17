@@ -1,0 +1,93 @@
+# the tail at release: the ring keeps turning across fires — three identical holds must ring alike,
+# a re-press inside a ringing tail must not cut it, and the reverb's wet (DW 0,8 at boot) must ring
+# behind the echo once the echo is out of the way. FX first: REINJECTION 60 %, WOW 0; then the ENV
+# page takes DW down to 0 for the echo's part, and back up to 0,8 for the wet's. tailcheck.py reads
+# the recording. The presses are held 130 ms: the decks' analysis stalls the simulator's UI
+wav tail.wav
+press FX
+wait 130
+release FX
+wait 100
+turn K1 5 5
+expect echfb 75
+key 25 down
+spin K2 -7 5
+key 25 up
+expect echwow 0
+wait 100
+press ENV
+wait 130
+release ENV
+wait 100
+expect revpg 1
+key 25 down
+spin K2 -16 5
+key 25 up
+expect revdw 0
+key 25 down
+press ENV
+wait 130
+release ENV
+key 25 up
+wait 80
+expect revpg 0
+# three 1.5 s holds, 4 s apart: the tails must match repeat for repeat
+key 22 down
+wait 1500
+key 22 up
+wait 4000
+key 22 down
+wait 1500
+key 22 up
+wait 4000
+# a tap inside the ringing tail: the tail must go on under it, not wait for the tap's own repeats
+key 22 down
+wait 1500
+key 22 up
+wait 1200
+key 22 down
+wait 150
+key 22 up
+wait 4800
+# the wet: the echo out of the way (REINJECTION 0, send 0), REVERB send up, DW back to 0,8 —
+# a 2 s hold, then the reverb rings ~3 ROOMs after the release
+press FX
+wait 130
+release FX
+wait 100
+turn K1 -75 4
+expect echfb 0
+press LFO
+wait 130
+release LFO
+wait 100
+expect sirpg 1
+turn K4 -100 2
+wait 100
+expect sires 0
+key 25 down
+turn K4 65 2
+key 25 up
+wait 100
+expect sirrv 100
+press ENV
+wait 130
+release ENV
+wait 100
+key 25 down
+spin K2 16 5
+key 25 up
+expect revdw 80
+key 25 down
+press ENV
+wait 130
+release ENV
+key 25 up
+wait 100
+expect revpg 0
+key 22 down
+wait 2000
+key 22 up
+wait 6000
+wavstop
+echo scenario-done

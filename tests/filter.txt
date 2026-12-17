@@ -1,0 +1,38 @@
+# the deck's DJ filter and the high shelf, while a playlist plays (their regression: the old SVF put
+# its poles on the unit circle and floated to inf then NaN — a loud noise, then the music dead for
+# good; filtcheck.py guards the recording against both death signatures)
+stick stick16.img
+wait 1700
+expect stk 2
+turn SELECT 2
+wait 20
+press SEL
+wait 6000
+expect busy 0
+press ENV
+wait 130
+release ENV
+wait 100
+key 25 down
+spin K2 -16 5                  # DW 0,8 -> 0: the filter's contract is the deck, dry
+wait 250
+key 25 up
+key 25 down
+press ENV
+wait 130
+release ENV
+key 25 up
+wait 100
+wav filter.wav
+key 25 down
+spin K2 -6                       # low pass, deep (fc ~3.7 kHz): the music muffles and lives
+wait 1500
+spin K2 +10                      # across the middle (off) into high pass (fc ~89 Hz): mode 1 -> 0 -> 2
+wait 1500
+spin K1 3                        # the high shelf +3 dB, the other knob that used to kill the deck
+wait 1500
+spin K1 -3                       # and back to flat
+expect busy 0                    # still playing, the automix machinery alive
+key 25 up
+wavstop
+echo filtdone
