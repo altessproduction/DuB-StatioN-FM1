@@ -177,10 +177,13 @@ static void reverb_render(float *mix, const float *send, uint32_t n, uint8_t hol
      * x26 the send at ROOM 2.2, x110 at ROOM 8 on sustained bass — and the old code ran the return at
      * that raw gain, unlimited: the mix's shaper ate everything, the "saturation" a hot ROOM brought,
      * the echo drowned under it for ROOM seconds after every fire. Half the build-up is divided back
-     * out (the decks' bass lands at ~2.6 the send whatever ROOM), and the return passes its own soft
-     * knee — the tape's: a swept siren's tail keeps its ring, a hot bass build-up rounds itself off
-     * inside the reverb instead of railing the program. g sets the decay, this only the level */
-    wet = rev.dw * 1.6f * 0.25f * ((1.0f - g[0]) + (1.0f - g[1]) + (1.0f - g[2]) + (1.0f - g[3]));
+     * out, then 0.45 of that again — the first staging (0.25) left the return at ~x2.6 the send on
+     * sustained bass and ~x0.3 on the beats' transients, under the return's low pass: a reverb the
+     * room barely answered (1.3.0 raised it, the user's unit answered too quietly). The decks' bass
+     * lands at ~x4.7 the send whatever ROOM, a hit's first ring ~x0.6, and the return passes its own
+     * soft knee — the tape's: a swept siren's tail keeps its ring, a hot bass build-up rounds itself
+     * off inside the reverb instead of railing the program. g sets the decay, this only the level */
+    wet = rev.dw * 1.6f * 0.45f * ((1.0f - g[0]) + (1.0f - g[1]) + (1.0f - g[2]) + (1.0f - g[3]));
     for (j = 0; j < n; j++) {
         float in = send ? send[j] : 0.0f;      /* the send only: the mix is this function's landing bus, never
                                                 * its input */

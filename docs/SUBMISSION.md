@@ -22,23 +22,26 @@ The hub reads the repository every three hours and takes every release carrying 
 
 ```sh
 cd DuB-StatioN-FM1
-# the release packages: the fixed FM-1_23456 identity (the same at every release), versions 1.1.0 and 1.2.0
+# the release packages: the fixed FM-1_23456 identity (the same at every release), versions 1.1.0, 1.2.0 and 1.3.0
 python3 ../ref/fm1-base/tools/build.py fm1-automix --release 1.1.0
 python3 ../ref/fm1-base/tools/build.py fm1-automix --release 1.2.0
-# the packages are fm1-automix/build/dubstation-1.1.0.fwsc and dubstation-1.2.0.fwsc (firmware/dubstation.fwsc in the tree is the newer)
+python3 ../ref/fm1-base/tools/build.py fm1-automix --release 1.3.0
+# the packages are fm1-automix/build/dubstation-<version>.fwsc (firmware/dubstation.fwsc in the tree is the newest)
 git push origin v1.1.0 && gh release create v1.1.0 fm1-automix/build/dubstation-1.1.0.fwsc \
     --title "1.1.0 — the sound card joins the USB row" \
     --notes "The settings' USB row gains its third choice, USB CARD: a UAC1 sound card (a mixer's line out, a USB microphone, a controller's audio interface) plugged into the same powered hub becomes the unit's input, through the ISO filter and its own channel exactly like the computer's audio — the two decks, the automix, the siren and its echo answer it as usual. The row walks USB STICK, COMPUTER, USB CARD, one a detent. Validated on a real FM-1 with a powered hub and a UAC1 sound card. The firmware answers FM-1_23456 at every release."
-git tag v1.2.0 && git push origin v1.2.0
-gh release create v1.2.0 fm1-automix/build/dubstation-1.2.0.fwsc \
+git push origin v1.2.0 && gh release create v1.2.0 fm1-automix/build/dubstation-1.2.0.fwsc \
     --title "1.2.0 — the sends and the siren's fire light up" \
     --notes "The two last white keys (the sends into the echo and the reverb) and the siren's fire key are lit for good — found in the dark — and blink while each one works: a send while its key is held, the fire while the siren sounds. The same phase as the decks' transport keys. The firmware answers FM-1_23456 at every release."
+git push origin v1.3.0 && gh release create v1.3.0 fm1-automix/build/dubstation-1.3.0.fwsc \
+    --title "1.3.0 — the reverb answers, the LEVEL strip reads cleanly" \
+    --notes "The reverb's return is raised about 5 dB and the siren's REVERB send from 35 to 45 % — the room is heard now, under the echo's voice; the soft knee keeps a hot ROOM inside the mix. The LEVEL strip on the HOME page in COMPUTER mode: its two VU bars no longer run into the LEVEL words and their value. The guide (README) is rewritten as the unit's full manual, every screenshot fresh. The firmware answers FM-1_23456 at every release."
 ```
 
-The asset name follows the release: `dubstation-1.2.0.fwsc` for 1.2.0 (each release carries its one package; the
+The asset name follows the release: `dubstation-1.3.0.fwsc` for 1.3.0 (each release carries its one package; the
 hub takes any release with a `.fwsc` attached, and the identity inside stays FM-1_23456). The hub
-tags the `beta`/`alpha`/`rc` tags and the 0.x numbers "beta" — 1.0.0, 1.1.0 and 1.2.0 are real releases; the
-hub's card serves the latest one.
+tags the `beta`/`alpha`/`rc` tags and the 0.x numbers "beta" — 1.0.0, 1.1.0, 1.2.0 and 1.3.0 are real
+releases; the hub's card serves the latest one.
 
 ## 2. The test on a real FM-1 (mandatory)
 
@@ -66,7 +69,11 @@ The hub does not list a firmware untested on the unit. Before ticking the form's
    row on `USB CARD`, the card on the powered hub, its signal through the ISO filter (the kills bite, the
    `COMPUTER` row's level holds, the HOME knobs follow), and the row back to `USB STICK` mounts the stick again;
 7. **the sends' and the fire key's LEDs** (new in 1.2.0): the two last white keys and `Poly` are lit at rest, each
-   blinks while its send is held or while the siren sounds, and is lit again the moment it is released.
+   blinks while its send is held or while the siren sounds, and is lit again the moment it is released;
+8. **the reverb heard, the LEVEL strip clean** (new in 1.3.0): the reverb send key held on a playing track —
+   the room is heard now, clearly, and rings out ROOM past the release (a hot ROOM at DW 150 never rails the
+   mix); the siren fired with its `REVERB` knob at the boot's 45 % answers with a ring under the echo; and on
+   the HOME page in COMPUTER mode the `LEVEL` words and their value stand clear above the two VU bars.
 
 ## 3. The submission form
 

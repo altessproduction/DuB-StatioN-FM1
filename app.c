@@ -1815,7 +1815,8 @@ static void pc_vu_strip(void)
     ax_cpy(v, PC_ATT_NAME[set.pc_att], sizeof v);
     header("LEVEL", v, set.pc_att == 9u ? C_DIM : C_GRAY);
     for (ch = 0; ch < 2u; ch++) {
-        int32_t y = (int32_t)ch * 30 + 6;
+        int32_t y = (int32_t)ch * 30 + 30;      /* below the header's line: at 6 the first bar sat on the
+                                                 * LEVEL words and their value (the user's overlap, 1.3.0) */
         int32_t w = pc_bar(pc_lvl((int)ch)), p = pc_bar(pc_peak((int)ch));
         cv_text(6, y, &FONT_S, ch ? "R" : "L", C_WHITE);
         cv_rect(24, y + 6, 210, 9, C_LINE);

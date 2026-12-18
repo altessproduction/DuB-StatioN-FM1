@@ -1,5 +1,5 @@
 # the ROOM saturation repro: DW 0,8 at boot (the sends mean something from the start), ROOM cranked
-# from 2.2 s to the 8 s stop, the siren at its defaults (gain -6 dB, ECHO send 100 %, REVERB send 35 %)
+# from 2.2 s to the 8 s stop, the siren at its defaults (gain -6 dB, ECHO send 100 %, REVERB send 45 %)
 # fired three times. Before the comb normalization the wet ran at 1/(1-g) a comb — x45 a comb at ROOM
 # 8, four summing — and the shaper ate the whole mix: the "saturation" and the echo drowned under it.
 # roomcheck.py reads the recording: no railing, the wet rings and decays over ROOM, the echo's repeats

@@ -70,7 +70,9 @@ static void preset_load(int p)
 static void siren_init(void)
 {
     sir.esnd = 100;                 /* what the voice feeds the echo: the whole of it */
-    sir.rsnd = 35;
+    sir.rsnd = 45;                /* the voice feeds the reverb at 45: was 35, the user's unit heard the
+                                    * siren's reverb barely — the echo takes the whole voice (100), the
+                                    * reverb was the quiet one of the two sends (1.3.0) */
     sir.gain = -6;
     sir.rnd = 0x1234567u;
     preset_load(0);                 /* and WAIL, DUBSTATION's first, for the voice's shape */
