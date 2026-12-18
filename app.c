@@ -129,7 +129,7 @@ static int settings_ok(void)
 {
     return set.magic == SET_MAGIC && set.automix <= 1u && set.mix_len < N_MIX && set.keylock <= 1u &&
            set.max_tempo < N_MAX_TEMPO && set.fade_law <= 1u && set.bass_swap <= 1u && set.split <= 1u &&
-           set.repeat <= 1u && set.usb_pc <= 1u && set.tempo_auto <= 1u && set.bpm10 >= 300 && set.bpm10 <= 3000 &&
+           set.repeat <= 1u && set.usb_pc <= 2u && set.tempo_auto <= 1u && set.bpm10 >= 300 && set.bpm10 <= 3000 &&
            set.pc_att <= 9u;
 }
 
@@ -203,6 +203,9 @@ static volatile uint32_t ax_send_keys;            /* the two sends' gate: the la
 
 enum { SR_AUTOMIX, SR_LEN, SR_KEY, SR_MAXT, SR_FADE, SR_BASS, SR_OUT, SR_TAUTO, SR_TEMPO, SR_REPEAT, SR_USB,
        SR_PCGAIN, N_SROW };
+enum { USB_STICK, USB_COMPUTER, USB_CARD };           /* the USB row's three: the stick's decks, the computer's audio
+                                                       * over the port as a device, or a sound card's (the port a host
+                                                       * taking its isochronous IN; usb_host.c's audio session) */
 static const char *const SROW_NAME[N_SROW] = {
     "AUTOMIX", "LENGTH", "KEY", "TEMPO CAP", "FADE", "BASS", "OUTPUT", "AUTO TEMPO", "TEMPO", "REPEAT", "USB",
     "COMPUTER"
@@ -267,8 +270,10 @@ static void fit(char *dst, const char *s, int32_t w, const felucca_font_t *f)
 
 static const char *stick_text(void)
 {
-    if (set.usb_pc)
+    if (set.usb_pc == USB_COMPUTER)
         return "USB: COMPUTER";
+    if (set.usb_pc == USB_CARD)
+        return "USB: CARD";
     if (stk_state == STK_READY)
         return stk.fat.label[0] ? stk.fat.label : "USB STICK";
     if (stk_state == STK_BAD)
@@ -487,7 +492,7 @@ static void srow_value(uint8_t r, char *v, uint32_t max)
         ax_fix1(v, set.bpm10);
         break;
     case SR_USB:
-        ax_cpy(v, set.usb_pc ? "COMPUTER" : "USB STICK", max);
+        ax_cpy(v, set.usb_pc == USB_COMPUTER ? "COMPUTER" : set.usb_pc == USB_CARD ? "USB CARD" : "USB STICK", max);
         break;
     case SR_PCGAIN:
         ax_cpy(v, PC_ATT_NAME[set.pc_att], max);
@@ -495,10 +500,11 @@ static void srow_value(uint8_t r, char *v, uint32_t max)
     }
 }
 
-static void usb_set(int pc)               /* the port's side: the stick's, or the computer's (the settings page) */
+static void usb_set(uint8_t mode)         /* the port's side: the stick's, the computer's, or the card's (the settings page) */
 {
-    set.usb_pc = pc ? 1u : 0u;
-    plat_usb_host(!set.usb_pc);
+    set.usb_pc = mode <= USB_CARD ? mode : USB_STICK;
+    plat_usb_host_audio(mode == USB_CARD);           /* the card's ask first: the host probe takes it as the device */
+    plat_usb_host(mode != USB_COMPUTER);             /* stick and card: the port is a host; computer: its device */
     ui.dirty = 7u;
 }
 
@@ -537,7 +543,7 @@ static void settings_change(uint8_t r, int d)
         set.repeat ^= 1u;
         break;
     case SR_USB:
-        usb_set(!set.usb_pc);
+        usb_set((uint8_t)((set.usb_pc + (d > 0 ? 1u : 2u)) % 3u));   /* the three round the row */
         break;
     case SR_PCGAIN:                       /* a turn: one step of 3 dB, louder clockwise */
         set.pc_att = (uint8_t)clamp((int32_t)set.pc_att + (d > 0 ? -1 : 1), 0, 9);
@@ -1217,7 +1223,8 @@ void app_loop(void)
 #endif
     if (!ui.usb_on) {
         ui.usb_on = 1;
-        plat_usb_host(!set.usb_pc);      /* the port is the stick's (the main loop: it may block a moment) */
+        plat_usb_host_audio(set.usb_pc == USB_CARD);
+        plat_usb_host(set.usb_pc != USB_COMPUTER);   /* the stick's or the card's port (the main loop: it may block) */
     }
     AX_TICK(0, stick_poll());
     AX_TICK(1, am_step());
@@ -1294,9 +1301,10 @@ static void deck_row(int i, int32_t y, const deck_t *d)
 static void decks_head(void)
 {
     char t[AX_NAME + 8], v[24];
-    if (set.usb_pc) {                              /* the port is the computer's: its channel owns the page below */
-        header(APP_NAME, "COMPUTER", C_AMB);
-        cv_text(6, 36, &FONT_S, "COMPUTER IN, THROUGH THE ISO", C_GRAY);
+    if (set.usb_pc != USB_STICK) {                 /* the port is the computer's or the card's: its channel owns the page below */
+        header(APP_NAME, set.usb_pc == USB_CARD ? "USB CARD" : "COMPUTER", C_AMB);
+        cv_text(6, 36, &FONT_S,
+                set.usb_pc == USB_CARD ? "CARD IN, THROUGH THE ISO" : "COMPUTER IN, THROUGH THE ISO", C_GRAY);
     } else {
         master_text(v, sizeof v);
         header(APP_NAME, v, C_HI);
@@ -1429,7 +1437,8 @@ static void deck_gfx(void)
 static void list_status(char *v, uint32_t max)
 {
     if (!stick_ready()) {
-        ax_cpy(v, set.usb_pc ? "COMPUTER IN, THROUGH THE ISO" : "PLUG THE USB STICK", max);
+        ax_cpy(v, set.usb_pc == USB_COMPUTER ? "COMPUTER IN, THROUGH THE ISO"
+                 : set.usb_pc == USB_CARD ? "CARD IN, THROUGH THE ISO" : "PLUG THE USB STICK", max);
     } else if (bl_busy) {
         ax_cpy(v, "PLAYING...", max);
     } else if (bl_err) {

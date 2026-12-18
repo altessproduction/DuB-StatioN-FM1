@@ -1,0 +1,96 @@
+# the sound card's audio through the FM-1: the port in CARD mode (set usb_pc 2, the settings page's USB row turned
+# twice), usb_play streams pc_in.wav (tests/mkpc.py: 60 Hz and 3 kHz at -9 dBFS each) as the card's signal would
+# come (on the FM-1 the card's isochronous IN writes the same ring the computer's audio feeds — usb_host.c's audio
+# session; on the simulator the feed is modelled the same way, one clock). The card's audio joins the players' bus
+# before the ISO exactly as the computer's does: at the ISO's neutral the two tones come out at their level; the
+# SUB kill (the first white key, w0) drops the 60 Hz and leaves the 3 kHz; the COMPUTER row at -12 dB drops both by
+# 12 dB; usb_play off is silence. computercheck.py reads card.wav for it — the same signal model, the same checks.
+# The USB row is walked first: STICK -> COMPUTER -> CARD (a turn a state), and after the recording CARD -> STICK
+# (the row wraps), with the setting read at each step. The reverb is put off first (Shift + K2 on the ENV page): its
+# return does not pass the ISO, it would sit under the kill's floor and warm the neutral-level pair
+wait 2500
+press ENV
+wait 130
+release ENV
+wait 200
+key 25 down
+spin K2 -16 5                   # DW 80 % -> 0
+wait 250
+key 25 up
+wait 200
+key 25 down                     # Shift + ENV: out of the reverb's page
+press ENV
+wait 130
+release ENV
+key 25 up
+wait 300
+press HOME
+wait 130
+release HOME
+wait 300
+turn SELECT 10                  # the USB row, the eleventh
+wait 200
+expect srow 10
+turn ALGO 1                     # USB STICK -> COMPUTER
+wait 200
+expect usbpc 1
+turn ALGO 1                     # COMPUTER -> USB CARD
+wait 200
+expect usbpc 2
+turn SELECT 1                   # the COMPUTER row, the last: the card's channel walks it too
+wait 200
+expect srow 11
+shot card-settings.png
+turn PRESET 1                   # 0 -> -12 dB: a detent a step of 3 dB
+wait 200
+turn PRESET 1
+wait 200
+turn PRESET 1
+wait 200
+turn PRESET 1
+wait 200
+expect pcatt 4
+turn ALGO 1                     # and back up to 0 dB, the upper value
+wait 200
+turn ALGO 1
+wait 200
+turn ALGO 1
+wait 200
+turn ALGO 1
+wait 200
+expect pcatt 0
+press HOME
+wait 130
+release HOME
+wait 300
+usb_play pc_in.wav              # the card's signal (the same two tones, modelled)
+wait 300
+wav card.wav
+wait 1000
+key w0 down
+wait 150
+key w0 up
+wait 1000
+key w0 down
+wait 150
+key w0 up
+wait 600
+set pc_att 4
+wait 1000
+set pc_att 0
+wait 400
+usb_play off
+wait 1000
+wavstop
+press HOME                     # the decks page, as at the start: the row walk counts its detents from there
+wait 130
+release HOME
+wait 300
+turn SELECT 10                  # back on the settings page (the cursor stayed on the COMPUTER row, 11)
+wait 200
+turn SELECT -1                  # up one row: the USB's
+wait 200
+expect srow 10
+turn ALGO 1
+wait 200
+expect usbpc 0

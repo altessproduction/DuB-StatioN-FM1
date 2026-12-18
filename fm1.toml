@@ -7,16 +7,19 @@ usb_manufacturer = "altessproduction"
 usb_product = "DuBStatioN FM-1"
 words = "words.tsv"
 
-# Two decks playing MP3 from a USB stick, or a computer playing through the FM-1: the port is a USB host for the stick
-# (felucca-bsp's bulk-only mass storage, reached from the main loop) or the computer's device (the settings' USB row), so
-# no Bluetooth. usb_audio_out: the computer's audio is the app's input (app.h APP_USB_ROUTE: through the ISO filter).
-# usb_audio_in stays true although the app does not record: felucca-bsp drops the output without the input (chip/usb.c,
-# #if !FELUCCA_UAC sets FELUCCA_UAC_OUT to 0), and the computer then sees a MIDI device alone, no sound card; on, the
-# computer also gets the unit's master on the FM-1's input (the platform's own tap). The two rings are lent from the
-# audio area (usb_audio_mem = "app": app.c pc_rings), ordinary RAM having no room for them
+# Two decks playing MP3 from a USB stick, a computer playing through the FM-1, or a sound card's own audio as the
+# input (the settings' USB row: STICK / COMPUTER / CARD). The port is a USB host for the stick or the card
+# (felucca-bsp's bulk-only mass storage from the main loop; the card's isochronous IN from the TIMER5 poll, the same
+# ring the computer's audio feeds) or the computer's device, so no Bluetooth. usb_audio_out: the computer's — and the
+# card's — audio is the app's input (app.h APP_USB_ROUTE: through the ISO filter). usb_audio_in stays true although
+# the app does not record: felucca-bsp drops the output without the input (chip/usb.c, #if !FELUCCA_UAC sets
+# FELUCCA_UAC_OUT to 0), and the computer then sees a MIDI device alone, no sound card; on, the computer also gets
+# the unit's master on the FM-1's input (the platform's own tap). The two rings are lent from the audio area
+# (usb_audio_mem = "app": app.c pc_rings), ordinary RAM having no room for them
 ble = false
 usb_host = true
 usb_host_msc = true
+usb_host_audio = true
 usb_audio_in = true
 usb_audio_out = true
 usb_audio_mem = "app"

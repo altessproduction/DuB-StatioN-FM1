@@ -7,11 +7,12 @@ Firmware identity: **FM-1_23456** — fixed: the hub keeps one FM-1_ number per 
 An alternative firmware for the **M-VAVE FM-1**: two MP3 decks that crossfade into each other on their own,
 locked to the tempo, an **ISO filter** (four bands with kill switches on the first four white keys, the same
 formulas as our web project [DUBSTATION](https://github.com/altessproduction/DUBSTATION), its curve and the
-spectrum drawn on screen) that also takes **the computer's own audio over USB**, two **send keys** on the last
+spectrum drawn on screen) that also takes **the computer's own audio over USB — or a USB sound card's** (a
+mixer, a microphone, a controller's interface, through the same powered hub the stick uses), two **send keys** on the last
 white keys throwing whatever plays into the echo or the reverb while held, a sound-system **dub siren**
 whose **tape echo** — DUB-BOX-FM1's — answers it every time, behind the FX button,
 a **reverb** behind the ENV button, and the music read from a **USB stick** (MP3 and M3U playlists) or sent by
-a computer on the unit's USB port — where the **HOME page's four knobs turn into the computer channel's**
+a computer on the unit's USB port — where the **HOME page's four knobs turn into that channel's**
 (the volume, the LOW, the HIGH, the DJ filter) above a **VU meter** and the knobs' own bars. Built on
 [fm1-base](https://github.com/charlesvestal/fm1-base) (and felucca-bsp), licensed **MPL-2.0**.
 
@@ -144,8 +145,8 @@ survive reboots), `HOME` leaves.
 | AUTO TEMPO | YES / NO | The master tempo follows the first track, or is set by hand |
 | TEMPO | 30.0 to 300.0 BPM | Master tempo when AUTO TEMPO is NO |
 | REPEAT | YES / NO | Play the playlist again at the end |
-| USB | COMPUTER / USB STICK | The unit is the computer's USB sound card (its audio goes through the ISO), or reads the stick |
-| COMPUTER | 0 dB … −24 dB, MUTED | The level of the computer's audio: 0 dB as sent, −3 dB a step |
+| USB | USB CARD / COMPUTER / USB STICK | The port's role: the computer's USB sound card, a UAC1 sound card's audio in, or the stick's reader — the three choices turn with `ALGORITHM`, one a detent |
+| COMPUTER | 0 dB … −24 dB, MUTED | The level of the computer's — or the card's — audio: 0 dB as sent, −3 dB a step |
 
 ### The computer's audio — `USB` on `COMPUTER`
 
@@ -162,6 +163,24 @@ The computer's audio is an input of its own — the decks' faders and the automi
 playlist is loaded, `PLAY` pauses the unit as always: a paused unit is silent, the computer's audio included.
 The last two white keys act on it like on the decks: hold the last one and the computer's sound goes into the
 echo, hold the one before it and it goes into the reverb.
+
+### The sound card's audio — `USB` on `USB CARD`
+
+![The settings page in CARD mode](docs/screenshots/card-settings.png)
+
+The third choice makes the port a **host that takes a UAC1 sound card's audio** instead of the stick's files:
+a mixer's line out, a USB microphone, a controller's audio interface — anything that shows up as a plain
+microphone on a computer — plugged into the same **powered** USB hub (the FM-1 gives the port no power, as
+with the stick). The card's signal enters **exactly like the computer's audio does**: before the ISO filter,
+through the `COMPUTER` row's level and the HOME page's channel, under the kills and the `GLO` pages, with the
+siren, the echo, the reverb and the send keys behind. The card must offer **16-bit PCM at 44.1 kHz, mono or
+stereo, packets of at most 255 bytes** (44.1 stereo is 176–180) — a card that only does 48 kHz or 24-bit is
+not usable (the two rates differ by 9 %, too much to follow). The choice stays exclusive: in `USB CARD` mode
+a stick or a controller on the hub waits for its own mode, and mounts again the moment the row is back. The
+row walks `USB STICK → COMPUTER → USB CARD` with `ALGORITHM` and wraps. Verified on the simulator
+(`tests/card.txt`, added to the regression); the descriptor walk follows SUM-1's (MPL-2.0), whose author runs
+cards on real FM-1s through hubs. **Not yet tried on a real FM-1 with this firmware** — hear the card through
+the filter on the first install before trusting it live.
 
 ![The computer's channel on HOME](docs/screenshots/13-pc-home.png)
 
