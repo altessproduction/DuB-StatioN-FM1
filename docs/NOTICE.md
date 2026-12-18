@@ -4,10 +4,10 @@ Firmware for the M-VAVE FM-1, built on **fm1-base** (MPL-2.0), with the **minimp
 
 ## The actual state of this version — read before installing
 
-The release published on the hub is **1.0.0**, and it answers **FM-1_23456** — the identity is fixed from
-now on. The tree adds the sound card as the USB row's third choice (**1.1.0**, below — validated on a real
-FM-1 with the author's powered hub and sound card) and the send keys' and the siren's fire LEDs
-(**1.2.0**, below); both become releases with this push. The "new in …" notes in this document recall the
+The latest releases are **1.1.0** — the sound card as the USB row's third choice, below, validated on a real
+FM-1 with the author's powered hub and sound card — and **1.2.0** — the send keys' and the siren's fire LEDs,
+below. Both answer **FM-1_23456**: the identity is fixed from now on, and the hub's card serves the newest
+release within three hours of its publish. The "new in …" notes in this document recall the
 development builds that led here (the sends in 1.5.0, the pull-up in 1.9.0, the cue in 1.10.0, the manual
 mode in what would have been 1.11.0): the features are all in this tree, and the earlier per-version
 releases were withdrawn from GitHub when the identity was fixed.
