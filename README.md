@@ -42,7 +42,9 @@ A photo of the real panel, annotated: **orange** numbers mark what DuBStatioN us
 (the pad rows were removed with the sampler voice); the legend under the photo gives each control's duty
 in the firmware. The four first white keys are the ISO's **kill switches** — lit while their band passes,
 blinking while it is cut. The black key `Poly` (the second-to-last) is the dub siren's **fire key**: the
-siren sounds while it is held.
+siren sounds while it is held. The two last white keys (the **sends** into the echo and the reverb) and the
+fire key are **lit for good** — found in the dark — and blink while each one works (1.2.0), as the decks'
+transport keys do.
 
 ## Install
 
@@ -282,7 +284,8 @@ A sound-system siren, NJD style — DUB-BOX-FM1's voice: one oscillator swept by
 sample and hold), straight into the mix and the headphones, leaving only by two sends — `ECHO` (the FX
 button's module) and `REVERB` (the ENV button's module). The `LFO` button opens the module and walks its two
 pages; the third press leaves it (`Shift` has no part in the walk). The fire key (the second-to-last black
-key, `Poly` on the panel) sounds the siren **while held** — and its gate is the key's level, read in the
+key, `Poly` on the panel) sounds the siren **while held** — its LED is lit for good and blinks while the
+siren sounds (1.2.0) — and its gate is the key's level, read in the
 audio path: however busy the decks' analysis is, a tap held past any scan sounds, and the echo answers.
 
 | Page 1 — PRESETS | | Page 2 — MODULATION | |
@@ -330,7 +333,7 @@ FAT**. When the sync is not FREE the LFO locks to the master tempo (the screen s
 | `PLAY` | always | pause / resume — the automix's clock stops with the sound; with the automix off it is always that, it never starts a playlist |
 | `OCT-` / `OCT+` | decks page | deck A / deck B in and out of the headphones |
 | White keys 1–4 | always | cut / pass the SUB, BASS, MID, TOP bands |
-| White keys 15–16 | always | the momentary sends: the 16th throws whatever plays into the echo, the 15th into the reverb — hold to send, release to stop, the FX ring out on their own. White keys 5–14: spare |
+| White keys 15–16 | always | the momentary sends: the 16th throws whatever plays into the echo, the 15th into the reverb — hold to send, release to stop, the FX ring out on their own; both LEDs are lit for good and blink while their send is held (1.2.0). White keys 5–14: spare |
 | `Op1` / `Op6` (black keys) | always | deck A / deck B: play and hold — the sound and its place stop together; the key's LED is lit for good and blinks while the deck plays (1.8.0; the old Op1, the same as `PLAY`, is gone; the LEDs' new rule is 1.10.0) |
 | `Op2` / `Op7` (black keys) | always | deck A / deck B: the cue — the first press memorises the point where the track is (playing or held: the play goes on), the presses after it bring the track back to the point and hold it there until the play key lets it go, `Shift` with the key erases the point; the key's LED blinks while a point is memorised (1.10.0; Op7 is the key printed Pit) |
 | `Op3` / `Op8` (black keys) | always | deck A / deck B: the pull-up — the sound sweeps backwards, faster to the end, the echo's send takes the spinback, and after four seconds the deck is back at its top and plays; the key's LED blinks while it runs (1.9.0; the sync that sat there is gone; Op8 is the key printed Glo) |

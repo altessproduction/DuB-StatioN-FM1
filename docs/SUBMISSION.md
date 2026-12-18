@@ -22,19 +22,23 @@ The hub reads the repository every three hours and takes every release carrying 
 
 ```sh
 cd DuB-StatioN-FM1
-# the release package: the fixed FM-1_23456 identity (the same at every release), version 1.1.0
+# the release packages: the fixed FM-1_23456 identity (the same at every release), versions 1.1.0 and 1.2.0
 python3 ../ref/fm1-base/tools/build.py fm1-automix --release 1.1.0
-# the package is fm1-automix/build/dubstation-1.1.0.fwsc (firmware/dubstation.fwsc in the tree is the same file)
-git tag v1.1.0 && git push origin v1.1.0
-gh release create v1.1.0 fm1-automix/build/dubstation-1.1.0.fwsc \
+python3 ../ref/fm1-base/tools/build.py fm1-automix --release 1.2.0
+# the packages are fm1-automix/build/dubstation-1.1.0.fwsc and dubstation-1.2.0.fwsc (firmware/dubstation.fwsc in the tree is the newer)
+git push origin v1.1.0 && gh release create v1.1.0 fm1-automix/build/dubstation-1.1.0.fwsc \
     --title "1.1.0 — the sound card joins the USB row" \
-    --notes "The settings' USB row gains its third choice, USB CARD: a UAC1 sound card (a mixer's line out, a USB microphone, a controller's audio interface) plugged into the same powered hub becomes the unit's input, through the ISO filter and its own channel exactly like the computer's audio — the two decks, the automix, the siren and its echo answer it as usual. The row walks USB STICK, COMPUTER, USB CARD, one a detent. The firmware answers FM-1_23456 at every release."
+    --notes "The settings' USB row gains its third choice, USB CARD: a UAC1 sound card (a mixer's line out, a USB microphone, a controller's audio interface) plugged into the same powered hub becomes the unit's input, through the ISO filter and its own channel exactly like the computer's audio — the two decks, the automix, the siren and its echo answer it as usual. The row walks USB STICK, COMPUTER, USB CARD, one a detent. Validated on a real FM-1 with a powered hub and a UAC1 sound card. The firmware answers FM-1_23456 at every release."
+git tag v1.2.0 && git push origin v1.2.0
+gh release create v1.2.0 fm1-automix/build/dubstation-1.2.0.fwsc \
+    --title "1.2.0 — the sends and the siren's fire light up" \
+    --notes "The two last white keys (the sends into the echo and the reverb) and the siren's fire key are lit for good — found in the dark — and blink while each one works: a send while its key is held, the fire while the siren sounds. The same phase as the decks' transport keys. The firmware answers FM-1_23456 at every release."
 ```
 
-The asset name follows the release: `dubstation-1.1.0.fwsc` for 1.1.0 (each release carries its one package; the
+The asset name follows the release: `dubstation-1.2.0.fwsc` for 1.2.0 (each release carries its one package; the
 hub takes any release with a `.fwsc` attached, and the identity inside stays FM-1_23456). The hub
-tags the `beta`/`alpha`/`rc` tags and the 0.x numbers "beta" — 1.0.0 and 1.1.0 are real releases. The hub's card
-serves 1.0.0 until 1.1.0 is pushed and released; nothing in the repository changes for the card until then.
+tags the `beta`/`alpha`/`rc` tags and the 0.x numbers "beta" — 1.0.0, 1.1.0 and 1.2.0 are real releases; the
+hub's card serves the latest one.
 
 ## 2. The test on a real FM-1 (mandatory)
 
@@ -58,10 +62,11 @@ The hub does not list a firmware untested on the unit. Before ticking the form's
    and `Shift + SAVE` on deck B (`LOADED`, the deck waits at its top), `Op1`/`Op6` start and hold them, the
    two play together at their own faders, nothing starts by itself at a track's end, and the home page shows
    `MANUAL`;
-6. **the sound card** (new in 1.1.0): the `USB` row on `USB CARD`, the card on the powered hub, its signal through
-   the ISO filter (the kills bite, the `COMPUTER` row's level holds, the HOME knobs follow), and the row back to
-   `USB STICK` mounts the stick again. **The card test gates 1.1.0's release**: until it is done, the hub's card
-   serves 1.0.0.
+6. **the sound card** (new in 1.1.0, **validated on a real FM-1** with the author's powered hub and card): the `USB`
+   row on `USB CARD`, the card on the powered hub, its signal through the ISO filter (the kills bite, the
+   `COMPUTER` row's level holds, the HOME knobs follow), and the row back to `USB STICK` mounts the stick again;
+7. **the sends' and the fire key's LEDs** (new in 1.2.0): the two last white keys and `Poly` are lit at rest, each
+   blinks while its send is held or while the siren sounds, and is lit again the moment it is released.
 
 ## 3. The submission form
 

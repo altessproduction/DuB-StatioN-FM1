@@ -229,6 +229,7 @@ static struct {
     uint8_t cue[2];                      /* 1: to the headphones */
     uint8_t usb_on;                      /* the port was given its side */
     uint8_t was_over;                    /* the playlist was over at the last look */
+    uint32_t ledk;                       /* the keys' LED mask of the last scan (expect keylit.<key>) */
 } ui;
 
 void app_say(const char *a, const char *b)
@@ -1125,9 +1126,23 @@ static void input(void)
                 k &= ~pull;
         }
     }
+    {   /* the two sends and the siren's fire, lit for good — the three keys are found in the dark — and blinking
+         * while each one works: a send while its key is held (whatever plays goes into the echo or the reverb,
+         * and rings out past the release), the fire while the siren sounds */
+        uint32_t blink = plat_ms() >> 7 & 1u;
+        k |= 1u << ECH_SEND_KEY | 1u << RVB_SEND_KEY | 1u << SIR_KEY;
+        if (blink) {
+            if (ax_send_keys >> ECH_SEND_KEY & 1u)
+                k &= ~(1u << ECH_SEND_KEY);
+            if (ax_send_keys >> RVB_SEND_KEY & 1u)
+                k &= ~(1u << RVB_SEND_KEY);
+            if (siren_on())
+                k &= ~(1u << SIR_KEY);
+        }
+    }
+    ui.ledk = k;
     plat_leds(btn | (set_dirty ? 1u << B_SAVE : 0u)
-                  | (ui.page == PG_SIREN ? 1u << B_LFO : 0u) | (ui.page == PG_ECHO ? 1u << B_FX : 0u),
-              k | (siren_on() ? 1u << SIR_KEY : 0u));
+                  | (ui.page == PG_SIREN ? 1u << B_LFO : 0u) | (ui.page == PG_ECHO ? 1u << B_FX : 0u), k);
 }
 
 void app_input_only(void) { input(); }
@@ -2263,7 +2278,11 @@ int app_expect(const char *what, int *got)
         *got = ui.page == PG_SET ? ui.srow : -1;          /* the settings' cursor row, -1 off the page */
     else if (!strcmp(what, "usbpc"))
         *got = set.usb_pc;
-    else if (!strcmp(what, "pcatt"))
+    else if (!strncmp(what, "keylit.", 7)) {
+        uint32_t key = (uint32_t)atoi(what + 7);       /* a key's LED at the last scan (input's ui.ledk) */
+        *got = key < 32u ? (int)(ui.ledk >> key & 1u) : 0;
+        return 1;
+    } else if (!strcmp(what, "pcatt"))
         *got = set.pc_att;
     else if (!strcmp(what, "pcfader"))
         *got = ui.pc_fader;

@@ -1,0 +1,36 @@
+# the send keys' and the siren's fire LEDs (1.2.0): the two last white keys — the program's sends into the echo
+# (26) and the reverb (24) — and the siren's fire (22, the second-to-last black key) are lit for good (found in
+# the dark) and blink while each one works, as the decks' transport keys do (a phase of 128 ms: lit, unlit).
+# expect keylit.<key> reads the key's LED at the last scan (input's ui.ledk). A hold of 700 ms crosses more than
+# the blink's period, so the two probes 130 ms apart catch both phases (the simulator is deterministic: the pins
+# belong to this timeline). The keys' LEDs at rest are stable and asserted at boot and after each release
+wait 2500
+expect keylit.26 1              # the echo send at rest: lit for good
+expect keylit.24 1              # the reverb send: lit
+expect keylit.22 1              # the siren's fire: lit
+key 26 down                     # the echo send held: its LED blinks
+wait 700
+expect keylit.26 0              # a phase of the blink: unlit
+expect keylit.24 1              # the reverb's, not held, stays lit
+wait 130
+expect keylit.26 1              # the other phase: lit again
+key 26 up
+wait 300
+expect keylit.26 1              # released: lit again
+key 24 down                     # the reverb send held: the same
+wait 700
+expect keylit.24 0              # a phase of the blink: unlit
+wait 130
+expect keylit.24 1              # the other phase: lit again
+key 24 up
+wait 300
+expect keylit.24 1              # released: lit again
+key 22 down                     # the siren's fire held: it blinks while the siren sounds
+wait 700
+expect keylit.22 1              # a phase of the blink: lit
+wait 130
+expect keylit.22 0              # the other phase: unlit
+key 22 up
+wait 300
+expect keylit.22 1              # released: lit again
+leds                            # the log's reading of the whole panel
