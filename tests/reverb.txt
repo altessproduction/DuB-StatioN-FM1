@@ -48,3 +48,28 @@ expect revpg 0
 expect revdw 80
 wavstop
 echo scenario-done
+
+# --- the spring, the other kind: Shift + K1 swaps ROOM and SPRING (the loop's floor
+# drops out, the return chirps through its dispersion)
+key 25 up
+wait 300
+press ENV
+wait 130
+release ENV
+wait 100
+expect revpg 1
+key 25 down
+wait 30
+spin K1 1
+wait 100
+key 25 up
+wait 100
+expect revtyp 1
+key 25 down
+wait 30
+spin K1 1
+wait 100
+key 25 up
+wait 100
+expect revtyp 0
+echo scenario-done

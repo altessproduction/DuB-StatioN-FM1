@@ -839,6 +839,7 @@ static void input(void)
                                                     * gate lives in the audio path, a tap held past any
                                                     * scan sounds even when the loop stalls on the decks */
     ax_send_keys = keys;                           /* the two sends' gate, published the same way */
+    sir_ax_pads = ui.page == PG_SIREN ? keys : 0u; /* the siren's pads: the scan, on its page only */
     if ((keys >> 1 & 1u) && !(ui.keys >> 1 & 1u))
         player_play(0);                            /* Op1: deck A's play and hold */
     if ((keys >> 3 & 1u) && !(ui.keys >> 3 & 1u))
@@ -870,6 +871,22 @@ static void input(void)
         if (ui.page == PG_SIREN)
             ui.dirty = 7u;
         app_say("DUB SIREN", "OFF");
+    }
+    {   /* the siren's pads, its module open: the render gates and pitches from the scan itself (the
+         * keymap lives in the audio path) — here only the words and the page's refresh at the edges */
+        if (ui.page == PG_SIREN) {
+            int32_t p = sir_pad_of(keys), q = sir_pad_of(ui.keys);
+            if (p != q) {
+                ui.dirty = 7u;
+                if (p >= 0) {
+                    char v[16];
+                    ax_cpy(v, "PAD ", sizeof v);
+                    ax_int(v + ax_len(v), p);
+                    ax_cat(v, " KEYS", sizeof v);
+                    app_say("DUB SIREN", v);
+                }
+            }
+        }
     }
     {   /* the two momentary sends: the words follow the siren's fire key, said at press and at release */
         if ((keys >> ECH_SEND_KEY & 1u) && !(ui.keys >> ECH_SEND_KEY & 1u))
@@ -1537,17 +1554,17 @@ static void siren_strip(uint32_t s)
             cv_text(6, 18, &FONT_XS, "PAGE 1/2 PRESETS", C_GRAY);
             cv_text(6, 34, &FONT_XS, "K1 PRESET, K2 WAVE, K3 PITCH", C_GRAY);
             cv_text(6, 50, &FONT_XS, "K4 ECHO, SHIFT+K4 REVERB", C_GRAY);
-            cv_text(6, 65, &FONT_XS, "LFO NEXT, P PRESET, A SPEED", C_GRAY);
+            cv_text(6, 65, &FONT_XS, "KEYS = PADS, LFO NEXT, P PRESET", C_GRAY);
         } else {
             cv_text(6, 18, &FONT_XS, "PAGE 2/2 MODULATION", C_GRAY);
             cv_text(6, 34, &FONT_XS, "K1 SWEEP, K2 SPEED, K3 LFO", C_GRAY);
-            cv_text(6, 50, &FONT_XS, "K4 SYNC, SHIFT+K4 LEVEL", C_GRAY);
-            cv_text(6, 65, &FONT_XS, "LFO LEAVES, P PRESET, A SPEED", C_GRAY);
+            cv_text(6, 50, &FONT_XS, "SHIFT+K3 GLIDE, K4 SYNC", C_GRAY);
+            cv_text(6, 65, &FONT_XS, "SHIFT+K4 LEVEL, LFO LEAVES, A SPEED", C_GRAY);
         }
         return;
     }
     base = (uint32_t)siren_page() * 5u;
-    n = 5u;
+    n = siren_page() ? 6u : 5u;                /* the second page carries the glide, six rows */
     half = (n + 1u) / 2u;                      /* the page's rows, the half on each strip */
     off = s == 1u ? 0u : half;
     for (k = 0; k < half && off + k < n; k++) {
@@ -1566,8 +1583,8 @@ static void echo_strip(uint32_t s)
     uint32_t k;
     if (s == 0) {
         header("ECHO", siren_on() ? "SIREN ON" : "SIREN OFF", siren_on() ? C_HI : C_DIM);
-        cv_text(6, 34, &FONT_XS, "K1 FEEDBACK, K2 TIME", C_GRAY);
-        cv_text(6, 50, &FONT_XS, "K3 TONE (THE REPEATS)", C_GRAY);
+        cv_text(6, 34, &FONT_XS, "K1 FEEDBACK, K2 TIME, K3 TONE", C_GRAY);
+        cv_text(6, 50, &FONT_XS, "K4 DRIVE, SHIFT+K2 WOW, SHIFT+K4 MODE", C_GRAY);
         cv_text(6, 65, &FONT_XS, "SHIFT+FX LEAVES, LFO = SIREN", C_GRAY);
         return;
     }
@@ -1770,7 +1787,7 @@ static void iso_strip(uint32_t s)
     iso_graph(0, (int32_t)STRIP_H);
 }
 
-/* the reverb's page (the ENV button): its five knobs over two strips, and the graph under the last row */
+/* the reverb's page (the ENV button): its six knobs over two strips, and the graph under the last row */
 static void rev_strip(uint32_t s)
 {
     char v[24];
@@ -1778,7 +1795,7 @@ static void rev_strip(uint32_t s)
     if (s == 0) {
         header("REVERB", rev_wet_x100() ? "ON" : "OFF", rev_wet_x100() ? C_HI : C_DIM);
         cv_text(6, 34, &FONT_XS, "K1 ROOM, K2 DAMPING, K3 CUTOFF", C_GRAY);
-        cv_text(6, 50, &FONT_XS, "K4 RESO, SHIFT+K2 DW", C_GRAY);
+        cv_text(6, 50, &FONT_XS, "SHIFT+K1 TYPE, K4 RESO, SHIFT+K2 DW", C_GRAY);
         cv_text(6, 65, &FONT_XS, "SHIFT+ENV LEAVES, LFO = SIREN", C_GRAY);
         return;
     }
@@ -1794,7 +1811,10 @@ static void rev_strip(uint32_t s)
     cv_text(6, 2, &FONT_S, rev_row(REV_DW), C_WHITE);
     rev_value(REV_DW, v, sizeof v);
     cv_text(234 - text_w(&FONT_S, v), 2, &FONT_S, v, C_HI);
-    iso_graph(20, (int32_t)STRIP_H - 20);
+    cv_text(6, 22, &FONT_S, rev_row(REV_TYPE), C_WHITE);
+    rev_value(REV_TYPE, v, sizeof v);
+    cv_text(234 - text_w(&FONT_S, v), 22, &FONT_S, v, C_HI);
+    iso_graph(42, (int32_t)STRIP_H - 42);
 }
 
 /* the meter's bar from a per-mille of full scale: a log scale, -48 dB at the left end and 0 dB at the right */
@@ -2219,6 +2239,14 @@ int app_expect(const char *what, int *got)
         *got = siren_gain_db();
     else if (!strcmp(what, "sirrv"))
         *got = siren_revsend();
+    else if (!strcmp(what, "sirgld"))
+        *got = siren_gld();
+    else if (!strcmp(what, "sirpad"))
+        *got = siren_pad();
+    else if (!strcmp(what, "echpp"))
+        *got = echo_pp();
+    else if (!strcmp(what, "revtyp"))
+        *got = rev_type();
     else if (!strcmp(what, "revpg"))
         *got = ui.page == PG_REV;
     else if (!strcmp(what, "revdw"))

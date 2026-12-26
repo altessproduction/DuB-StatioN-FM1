@@ -65,3 +65,27 @@ expect siren 0
 wait 1600
 wavstop
 echo scenario-done
+
+# --- the ping-pong, the second engine: Shift + K4 swaps TAPE and PING PONG, the
+# repeats cross L/R (the second head, two times down the same band)
+wait 20
+press FX
+wait 130
+release FX
+wait 100
+expect echpg 1
+key 25 down
+wait 30
+spin K4 1
+wait 100
+key 25 up
+wait 100
+expect echpp 1
+key 25 down
+wait 30
+spin K4 1
+wait 100
+key 25 up
+wait 100
+expect echpp 0
+echo scenario-done

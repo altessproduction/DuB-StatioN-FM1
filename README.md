@@ -261,6 +261,12 @@ track's beat: `A` (the ALGORITHM encoder, free on this page) cycles the sync —
 hears, a hand on TIME walks the divisions, and the tempo changing (a mix, a re-time) glides the tape to its
 new beat, the sag carrying it.
 
+Two engines share the band, two engines rather than modes of one: **TAPE**, the one head above, both speakers the same, and **PING PONG** (`Shift + K4` swaps): a second
+head two times further down the same ring — the input's echo lands left at T, the second head hands it right
+at 2T, and its return feeds the loop, so the repeats walk T, 2T, 3T across the speakers. No second memory:
+the FM-1's pool holds one tape, so the doubled read caps the doubled time — T stops at half the ring (~370 ms;
+a synced time past it clamps there).
+
 | Row | Knob | Range — default |
 |---|---|---|
 | FEEDBACK | `KNOB 1` | 0–127 % — **70 %**; past 90 % the loop holds, past the hold the larsen |
@@ -268,6 +274,7 @@ new beat, the sag carrying it.
 | TONE | `KNOB 3` | the repeats' damping, a semitone a step; **OPEN** = undamped |
 | DRIVE | `KNOB 4` | 1.0–6.0 — **2.0** |
 | WOW | `Shift + KNOB 2` | 0–100 % wow and flutter — **35 %** |
+| MODE | `Shift + KNOB 4` | **TAPE** or **PING PONG** — the second head crossed L/R |
 | SYNC | `ALGORITHM` (A) | FREE, 1/16, 1/8, 1/4, 1/2, 1 BEAT — the playing track's tempo; **FREE** at boot |
 | TAIL | — | **RINGS OUT** — or **ENDLESS** past the hold |
 
@@ -286,6 +293,12 @@ a hit's first ring at about a half, under the return's low pass — the user's u
 before) and carries its own soft knee: the ring lasts ROOM whatever the knob, and a hot ROOM never rails
 the mix. Idle, the bank rests like the echo's tape: past a room's ring the work stops, the next send wakes it.
 
+Two kinds share the banks, two engines of their own: **ROOM**, the
+Schroeder room above, and **SPRING** (`Shift + K1` swaps): the same combs whose loop loses its floor (a
+one-pole takes the lows out — they do not recirculate, the twang keeps the middle) and whose return passes
+two short allpasses more, the wire's dispersion, the chirp a spring answer carries. The spring's states
+start from zero on the swap — no old ring carried into the new wire.
+
 | Row | Knob | Range — default |
 |---|---|---|
 | ROOM | `KNOB 1` | 0.3–8 s (the ring's RT60) — **2.2 s** |
@@ -293,6 +306,7 @@ the mix. Idle, the bank rests like the echo's tape: past a room's ring the work 
 | CUTOFF | `KNOB 3` | 200–16000 Hz — **2230 Hz** |
 | RESO | `KNOB 4` | Q 0.5–8 — **2.0** |
 | DW | `Shift + KNOB 2` | 0–150 %, 5 % a step — **80 %** |
+| TYPE | `Shift + KNOB 1` | **ROOM** or **SPRING** — the same banks, the spring's loop and chirp |
 
 If the room feels too dry: turn `DW` up (`Shift + K2`), hold the send key longer, and remember the return's
 `CUTOFF` at 2230 Hz keeps it dark — a higher `CUTOFF` brightens it.
@@ -311,18 +325,31 @@ key, `Poly` on the panel) sounds the siren **while held** — its LED is lit for
 siren sounds (1.2.0) — and its gate is the key's level, read in the audio path: however busy the decks'
 analysis is, a tap held past any scan sounds, and the echo answers.
 
+**The keyboard is a pad grid** while the module's page is open — one 27-byte keymap (ligne<<4|colonne)
+projecting the FM-1's keyboard in zigzag on five rows, each case a pitch of its own: a
+free key held sounds the voice at its case's note, the lowest held key wins, and the pads' bus is the scan
+itself (a pad held past any stall sounds, exactly like the fire key). The keys with other duties keep them —
+the ISO's kills, the decks' transports, the two sends, `Shift` — and the fire key keeps the module's own
+pitch. Off the module the keys are nobody's. **GLIDE** (`Shift + KNOB 3`, page 2, OFF–10) is the slide: the base pitch walks to its target, a one-pole whose time constant is 400/gld ms (40 ms at
+10, 400 ms at 1) — pad to pad, pad to fire key, the siren bends instead of jumping; a fresh note snaps, it
+never glides from silence.
+
 | Page 1 — PRESETS | | Page 2 — MODULATION | |
 |---|---|---|---|
 | `KNOB 1` | the preset, 1 of 12 | `KNOB 1` | the sweep's depth, 0–24 semitones |
 | `KNOB 2` | the wave: SINE, TRIANGLE, SAW, SQUARE, PULSE | `KNOB 2` | the LFO's rate, 0.1–25 Hz |
 | `KNOB 3` | the base pitch, 0–36 semitones | `KNOB 3` | the LFO's curve: WAIL, HILO, RAMP, SWEEP, SPACE |
 | `KNOB 4` | the ECHO send, 0–100 % | `KNOB 4` | the sync: FREE, 1/4 BEAT, 1/2 BEAT, 1 BEAT |
-| `Shift + KNOB 4` | the REVERB send, 0–100 % — **45 %** at boot | `Shift + KNOB 4` | the siren's level, −24…+6 dB |
+| `Shift + KNOB 4` | the REVERB send, 0–100 % — **45 %** at boot | `Shift + KNOB 3` | the glide, OFF–10 — **OFF** at boot |
+| | | `Shift + KNOB 4` | the siren's level, −24…+6 dB |
 
 On both pages `PRESETS` (P) loads the next/previous preset and `ALGORITHM` (A) moves the LFO's rate; a hand
-on the rate takes the sync off. The twelve presets are DUBSTATION's and shape the **voice only** — the sends
-and the level are not their business: **WAIL, CHOP, SOFT, YELP, MOAN, STEP, ALARM, DEEP, CRUSH, TONE, RING,
-FAT**. When the sync is not FREE the LFO locks to the master tempo (the screen shows the BPM).
+on the rate takes the sync off. The twelve presets are DUBSTATION's and shape the **voice only** — the sends,
+the level, the glide and the echo's knobs are not their business: **WAIL, CHOP, SOFT, YELP, MOAN, STEP,
+ALARM, DEEP, CRUSH, TONE, RING, FAT**. Each preset is a compact shape of its own — one byte a parameter,
+the rate in tenths of a hertz — and every row's bounds and default live in one descriptor table the boot
+seeds from and the knobs clamp by. When the sync is not FREE the LFO locks to the master tempo (the screen
+shows the BPM).
 
 ## Complete control table
 
@@ -340,9 +367,11 @@ FAT**. When the sync is not FREE the LFO locks to the master tempo (the screen s
 | `KNOB 1–4` | decks page | deck A: fader, low, high (Shift), filter (Shift) — deck B on KNOB 3–4 |
 | `KNOB 1–4` | decks page, COMPUTER mode | the computer channel: volume, LOW, HIGH, DJ filter |
 | `KNOB 1–4` | ISO pages | SUB, BASS, MID, TOP: the page's duty |
-| `KNOB 1–4` | echo page | FEEDBACK, TIME (WOW on Shift+2), TONE, DRIVE |
-| `KNOB 1–4` | reverb page | ROOM, DAMPING (DW on Shift+2), CUTOFF, RESO |
+| `KNOB 1–4` | echo page | FEEDBACK, TIME (WOW on Shift+2), TONE, DRIVE (MODE on Shift+4) |
+| `KNOB 1–4` | reverb page | ROOM (TYPE on Shift+1), DAMPING (DW on Shift+2), CUTOFF, RESO |
 | `KNOB 1–4` | siren pages | see the siren's two tables above |
+| `Shift + KNOB 3` | siren page 2 | the glide, OFF–10: the slide's time constant, 400/gld ms |
+| White keys 5–14, black keys without a duty | siren page | a pad: the siren sounds while held at the keymap case's pitch — the lowest held key wins, the echo and the reverb answer it |
 | `FX` | always | open the echo's page; `Shift + FX` leaves it |
 | `ENV` | always | open the reverb's page; `Shift + ENV` leaves it |
 | `LFO` | always | open the siren, walk its two pages, the third press leaves |
@@ -373,7 +402,8 @@ audio to WAV): `python3 ref/fm1-base/tools/build.py fm1-automix --host`, then a 
 (`build/host/dubstation_host tests/<name>.txt build/test`; 22 of them, ~300 checks: boot, echo, siren,
 filter, playlist, queue, pace, ISO, reverb, the tails at release, the ROOM staging, the two send keys, the
 echo's answers, the computer's audio, the computer channel's tone, the decks' transport, the manual mode, the
-sound card, the sends' and the fire key's LEDs), and the recordings get their verifiers (`isocheck.py`,
+sound card, the sends' and the fire key's LEDs — plus the siren's pads and glide, the echo's ping-pong and
+the reverb's spring), and the recordings get their verifiers (`isocheck.py`,
 `filtcheck.py`, `wavcheck.py`, `tailcheck.py`, `roomcheck.py`, `sendscheck.py`, `computercheck.py`,
 `answercheck.py`, `pcfxcheck.py`, `playercheck.py`, `manualcheck.py`):
 `tests/answer.txt` (`answercheck.py`: the echo answers every fire), `tests/sync.txt` (the echo on the beat),

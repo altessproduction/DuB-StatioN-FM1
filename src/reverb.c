@@ -30,6 +30,7 @@ typedef struct {
     float damp;                    /* the highs' damping, Hz (200..16000) */
     float cut, q;                  /* the return's low pass (200..16000 Hz, Q 0.5..8) */
     float dw;                      /* the return's level (0..1.5) */
+    uint8_t type;                  /* the kind: 0 ROOM, 1 SPRING */
     biquad_t wb;                   /* the low pass's coefficients */
     volatile uint32_t gen;         /* bumped when a knob moved: the render re-reads */
     uint32_t rgen;
@@ -41,6 +42,10 @@ typedef struct {
     uint16_t il[4], ir[4];         /* the combs' write points */
     uint16_t ia[2][2];             /* the allpasses' write points: bank, stage */
     float fl[4], fr4[4];           /* each comb's damping one-pole, a channel each */
+    float hl[4], hr4[4];           /* the spring's loop floor, a one-pole a comb, a channel each */
+    float dl0[13], dl1[29];        /* the spring's dispersion, two allpasses on the return, left */
+    float dr0[13], dr1[29];        /* ... and right */
+    uint16_t idp[2][2];            /* the dispersion's write points: channel, stage */
     float s0[2], s1[2];            /* the return's low pass, a channel each */
 } rev_t;
 
@@ -50,9 +55,11 @@ static int rev_wet_x100(void) { return (int)(rev.dw * 100.0f + 0.5f); }
 
 static int rev_room_x100(void) { return (int)(rev.room * 100.0f + 0.5f); }
 
+static int rev_type(void) { return (int)rev.type; }
+
 static const char *rev_row(int r)
 {
-    static const char *const N[NREV] = { "ROOM", "DAMPING", "CUTOFF", "RESO", "DW" };
+    static const char *const N[NREV] = { "ROOM", "DAMPING", "CUTOFF", "RESO", "DW", "TYPE" };
     return N[r < 0 || r >= NREV ? 0 : r];
 }
 
@@ -79,6 +86,9 @@ static void rev_value(int r, char *v, uint32_t max)
         ax_int(v, (int32_t)(rev.dw * 100.0f + 0.5f));
         ax_cat(v, " %", max);
         break;
+    case REV_TYPE:
+        ax_cpy(v, rev.type ? "SPRING" : "ROOM", max);
+        break;
     }
 }
 
@@ -96,13 +106,27 @@ void rev_init(void)
                                     * until a reverb knob moved, every boot, the DW 80% a lie */
 }
 
-/* a knob on the reverb's page: K1 ROOM, K2 DAMP, K3 CUTOFF, K4 RESO, Shift+K2 DW. ROOM, DAMP and CUTOFF slide a
- * quarter octave a detent, RESO a tenth, DW five per cent. The row it moved, or -1 */
+/* a knob on the reverb's page: K1 ROOM (Shift+K1 the kind: ROOM, SPRING), K2 DAMP, K3 CUTOFF, K4 RESO,
+ * Shift+K2 DW. ROOM, DAMP and CUTOFF slide a quarter octave a detent, RESO a tenth, DW five per cent. The
+ * row it moved, or -1 */
 static int rev_turn(int k, int32_t e, int shift)
 {
     int r = -1;
     switch (k) {
     case EN_K1:
+        if (shift) {                               /* the kind: the spring's states start from zero, no old
+                                                    * ring carried into the new wire */
+            rev.type ^= 1u;
+            memset(rev.hl, 0, sizeof rev.hl);
+            memset(rev.hr4, 0, sizeof rev.hr4);
+            memset(rev.dl0, 0, sizeof rev.dl0);
+            memset(rev.dl1, 0, sizeof rev.dl1);
+            memset(rev.dr0, 0, sizeof rev.dr0);
+            memset(rev.dr1, 0, sizeof rev.dr1);
+            memset(rev.idp, 0, sizeof rev.idp);
+            r = REV_TYPE;
+            break;
+        }
         rev.room = fm_clampf(rev.room * fm_exp2f((float)e * 0.25f), 0.3f, 8.0f);
         r = REV_ROOM;
         break;
@@ -201,7 +225,13 @@ static void reverb_render(float *mix, const float *send, uint32_t n, uint8_t hol
                 uint16_t len = cl[c], *ip = &wp[c];
                 float y = line[*ip];
                 fs[c] += a * (y - fs[c]);                  /* the highs die first, makeIR's way */
-                line[*ip] = in + fs[c] * g[c];
+                if (rev.type) {                            /* SPRING: the loop's floor drops out — the lows
+                                                            * do not recirculate, the twang keeps the middle */
+                    float *hs = b ? rev.hr4 : rev.hl;
+                    hs[c] += (fs[c] - hs[c]) * (1.0f / 24.0f);   /* a one-pole at ~300 Hz under the tone */
+                    line[*ip] = in + (fs[c] - hs[c]) * g[c];
+                } else
+                    line[*ip] = in + fs[c] * g[c];
                 if (++*ip >= len)
                     *ip = 0;
                 acc += y;
@@ -216,6 +246,19 @@ static void reverb_render(float *mix, const float *send, uint32_t n, uint8_t hol
                     if (++*ip >= len)
                         *ip = 0;
                     acc = o;
+                }
+                if (rev.type) {                                /* the spring's chirp: two short allpasses more,
+                                                                * the highs arriving a beat late — the wire's
+                                                                * dispersion */
+                    for (c = 0; c < 2u; c++) {
+                        float *ln = b ? (c ? rev.dr1 : rev.dr0) : (c ? rev.dl1 : rev.dl0);
+                        uint16_t len = c ? 29u : 13u, *ip = &rev.idp[b][c];
+                        float y = ln[*ip], o = y - 0.5f * acc;
+                        ln[*ip] = acc + 0.5f * y;
+                        if (++*ip >= len)
+                            *ip = 0;
+                        acc = o;
+                    }
                 }
                 out[b] = acc;
             }

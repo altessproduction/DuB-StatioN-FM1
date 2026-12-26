@@ -107,3 +107,55 @@ expect siren 0
 wait 1000
 wavstop
 echo scenario-done
+
+# --- the pads, the keymap (siren.c's SIR_KEYMAP): the module open — a free key sounds
+# the voice at its case's pitch, the lowest held key wins, the fire key keeps the module's own
+key 11 down
+wait 130
+expect siren 1
+expect sirpad 12
+key 12 down
+wait 130
+expect sirpad 12
+key 11 up
+wait 130
+expect sirpad 13
+key 12 up
+wait 130
+expect siren 0
+expect sirpad -1
+# --- off the module the pads are nobody's: the keys keep their other duties
+press HOME
+wait 130
+release HOME
+wait 100
+key 11 down
+wait 130
+expect siren 0
+expect sirpad -1
+key 11 up
+wait 130
+press HOME
+wait 130
+release HOME
+wait 100
+# HOME went to the settings and back out: the decks' page. The LFO opens the siren, walks to page 2
+press LFO
+wait 130
+release LFO
+wait 100
+expect sirpg 1
+press LFO
+wait 130
+release LFO
+wait 100
+expect sirpg 2
+# --- the glide: Shift + K3, OFF..10, the slide's time constant 400/gld ms
+key 25 down
+wait 30
+spin K3 5
+wait 100
+key 25 up
+wait 100
+expect sirgld 5
+echo scenario-done
